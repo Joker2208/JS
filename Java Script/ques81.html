@@ -1,0 +1,43 @@
+<!-- 
+/////////////////////////////////// Ques 81 ////////////////////////////////////
+
+// Show on the page: window width/height, screen width/height, current URL (location.href), browser language (navigator.language), and user's latitude/longitude using navigator.geolocation. Add buttons for history.back() and location.reload(). ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+    <p id="demo"></p>
+    <p id="demo2"></p>
+    <button onclick="history.back()">Back</button>
+    <button onclick="location.reload()">Location Reload</button>
+
+    <script>
+        document.getElementById("demo").innerHTML = 
+        "Window Height: " + window.innerHeight + "<br>" +
+        "Window Width: " + window.innerWidth + "<br>" +
+        "Screen Height: " + screen.height + "<br>" +
+        "Screen Width: " + screen.width + "<br>" +
+        "Current Location : " + location.href + "<br>" +
+        "Browser Language: " + navigator.language + "<br>" ;
+        
+        navigator.geolocation.getCurrentPosition(success,fail);
+            function success(position) {
+                document.getElementById("demo2").innerHTML =
+                "Latitude: " + position.coords.latitude +"<br>" +
+                "Longitude: " + position.coords.longitude;
+            }
+
+            function fail() {
+                document.getElementById("demo2").innerHTML = 
+                "Location not found.";
+            }
+        
+    </script>
+</body>
+</html>

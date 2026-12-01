@@ -1,0 +1,34 @@
+<!-- ////////////////////////////// Ques 82 /////////////////////////////
+
+Use prompt() to ask the name, confirm() to ask "Save name?", then store it in a cookie with an expiry of 7 days. On reload, read the cookie and show "Welcome back, ". ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  <p id="demo"></p>
+
+<script>
+    let userName = document.cookie.split("=")[1];
+    if(userName){
+        document.getElementById("demo").innerHTML =
+        "Welcome back, " + userName;
+    } else {
+        let newName = prompt("Enter your name:");
+        if(newName){
+            if(confirm("Save name?")){
+                document.cookie = "User=" + newName + "; max-age=" + (7 * 24 * 60 * 60) + "; path=/";
+            } else {
+                console.log("Not cookie saved.");
+            }
+        } else {
+            console.log("No name found");
+        }
+    }
+</script>
+</body>
+</html>

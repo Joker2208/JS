@@ -1,0 +1,55 @@
+<!-- JS Counter (10 min): A number display with Increase, Decrease, Reset buttons. The number must not go below 0 and must turn red when it is 10 or more. ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Counter</title>
+</head>
+<body>
+
+    <h1>JS Counter</h1>
+    <p id="count">0</p>
+    <button id="increase">Increase</button>
+    <button id="decrease">Decrease</button>
+    <button id="reset">Reset</button>
+
+    <script>
+        let counter = 0;
+        let increaseBtn = document.getElementById("increase");
+        let decreaseBtn = document.getElementById("decrease");
+        let resetBtn = document.getElementById("reset");
+        let display =document.getElementById("count");
+
+        function updateDisplay(){
+            display.textContent = counter;
+            if(counter >= 10){
+                display.style.color = "red";
+            } else {
+                display.style.color = "black";
+            }
+        }
+
+        increaseBtn.addEventListener("click", function() {
+            counter++;
+            updateDisplay();
+        });
+        
+
+        decreaseBtn.addEventListener("click", function() {
+            if(counter > 0){
+                counter--;
+                updateDisplay()
+            }
+
+            resetBtn.addEventListener("click", function(){
+                counter = 0;
+                updateDisplay()
+            })
+        })
+
+    </script>
+
+</body>
+</html>

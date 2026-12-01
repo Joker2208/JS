@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" 
+          content="width=device-width, initial-scale=1.0">
+    <title>getElementsByTagName Example</title>
+</head>
+  
+<body>
+    <p>Thanks for visiting GFG</p>
+    <p>This is showing how to select DOM element using tag name</p>
+
+    <script>
+        const paragraphs = document.getElementsByTagName('p');
+        paragraphs[0].style.color = "blue";
+        paragraphs[1].style.color = "red";
+        paragraphs[0].style.fontSize = "25px";
+        paragraphs[0].style.textAlign = "center";
+        paragraphs[1].style.textAlign = "center";
+        paragraphs[0].style.marginTop = "60px";
+    </script>
+</body>
+  
+</html>

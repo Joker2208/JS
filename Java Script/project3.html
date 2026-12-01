@@ -1,0 +1,77 @@
+<!-- JS Form Validation (15 min): Form with Name, Email, Password, Confirm Password, Submit. Rules: name not empty, valid email, password at least 8 characters, passwords match. Show error message below each field using the Validation API (checkValidity / setCustomValidity) or custom code, block submit if invalid and show "Form submitted successfully" when valid. ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Form</title>
+</head>
+<body>
+    
+    <form id="info" method="post" style="margin-left: 600px;">
+        <input type="text" id="name" placeholder="Enter your Full Name" >
+        <p id="nameError"></p>
+
+        <input type="text" id="email" placeholder="Enter your Email" >
+        <p id="emailError"></p>
+
+        <input type="password" id="pass" placeholder="Enter your password" >
+        <p id="passError"></p>
+
+        <input type="password" id="pass2" placeholder="Enter your password again" >
+        <p id="cnfpassError"></p>
+
+        <button id="send">Submit</button>
+        <span id="success"></span>
+
+    </form>
+
+    <script>
+        let info = document.getElementById("info");
+        let nameInput = document.getElementById("name");
+        let email = document.getElementById("email");
+        let pass = document.getElementById("pass");
+        let nameError = document.getElementById("nameError");
+        let emailError = document.getElementById("emailError");
+        let passError = document.getElementById("passError");
+        let pass2 = document.getElementById("pass2");
+        let cnfpassError = document.getElementById("cnfpassError");
+        let success = document.getElementById("success");
+
+        info.addEventListener("submit", function(e) {
+            e.preventDefault();
+            nameError.textContent = "";
+            emailError.textContent = "";
+            passError.textContent = "";
+            cnfpassError.textContent = "";
+            success.textContent = "";
+
+            if(nameInput.value.trim() === ""){
+                nameError.textContent = "Name is required!"
+            }
+
+            if(email.value.includes("@") && email.value.includes(".")) {
+                emailError.textContent = "";
+            } else {
+                emailError.textContent = "Invalid format!"
+            }
+
+            if(pass.value.length < 8) {
+                passError.textContent = "Password must more than 8 characters!"
+            }
+
+            if(pass.value !== pass2.value) {
+                cnfpassError.textContent = "Both passwords should match!!"
+            }
+
+            if(nameError.textContent === "" && emailError.textContent === "" && passError.textContent === "" && cnfpassError.textContent === "") {
+                success.textContent = "Form Submitted Successfully";
+            }
+        })
+
+        
+    </script>
+
+</body>
+</html>
