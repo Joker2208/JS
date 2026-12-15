@@ -1,0 +1,68 @@
+<!-- JS To-Do List (15 min): Input and Add button, list of tasks, Delete button for each task, click a task to mark it completed (strike-through), empty input is not allowed, task count shows on the page. ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List</title>
+</head>
+<body style="margin-left:500px;">
+    
+    <h1>To Do List</h1>
+    <input type="text" id="task" placeholder="Enter a task:">
+    <button id="addBtn">Add</button>
+    <h3 id="demo"></h3>
+    <ul id="list"></ul>
+
+    <script>
+
+        let task = document.getElementById("task");
+        let add = document.getElementById("addBtn");
+        let info = document.getElementById("demo")
+        let details = document.getElementById("list");
+
+        function updateCount() {
+            info.textContent = details.children.length;
+        }
+
+        add.addEventListener("click", function() {
+            let item = task.value.trim();
+            if(item === ""){
+               return; 
+            }
+            let listItem = document.createElement("li");
+            let span = document.createElement("span");
+            let delBtn = document.createElement("button");
+
+            span.addEventListener("click", function() {
+                if(span.style.textDecoration === "line-through"){
+                    span.style.textDecoration = "none";
+                } else {
+                    span.style.textDecoration = "line-through"
+                }
+            })
+
+            span.textContent = item;
+            delBtn.textContent = "delete";
+            delBtn.style.marginLeft = "10px"; 
+            
+            listItem.appendChild(span);
+            listItem.appendChild(delBtn);
+            details.appendChild(listItem); 
+
+            task.value = ""
+            updateCount();
+
+            delBtn.addEventListener("click", function() {
+                listItem.remove();
+                updateCount();
+            })
+        })
+
+
+
+    </script>
+
+</body>
+</html>

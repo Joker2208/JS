@@ -1,0 +1,43 @@
+<!-- Create 3 buttons: one changes the text of a <p> using innerHTML, one changes an image src, one sets the value of an input. ☐ -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Document</title>
+</head>
+<body>
+
+    <h2>Ques 76</h2>
+    <p id="para">This is the original text.</p>
+    <button onclick="changeText()">Change Text</button>
+
+    <br><br>
+
+    <img id="myImage"
+         src="images.jif"
+         width="200">
+
+    <br>
+    <button onclick="changeImage()">Change Image</button>
+
+    <br><br>
+
+    <input type="text" id="myInput" placeholder="Enter something">
+    <button onclick="setValue()">Set Value</button>
+
+    <script>
+        function changeText() {
+            document.getElementById("para").innerHTML = "Text has been changed!";
+        }
+
+        function changeImage() {
+            document.getElementById("myImage").src = "react.jif";
+        }
+
+        function setValue() {
+            document.getElementById("myInput").value = "Hello JavaScript!";
+        }
+    </script>
+
+</body>
+</html>

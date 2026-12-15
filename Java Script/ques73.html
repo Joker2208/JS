@@ -1,0 +1,39 @@
+<!-- //////////////////////////////// Ques 73 ////////////////////////////////////////
+
+// Create a page with an element having an id, 2 elements having a class and a few <li>. Select them using getElementById, getElementsByClassName, querySelector, querySelectorAll and show their count/text on the page. ☐ -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2 id="title">My Page</h2>
+    <p class="box">Box 1</p>
+    <p class="box">Box 2</p>
+    <ul>
+        <li>HTML</li>
+        <li>JS</li>
+        <li>CSS</li>
+    </ul>
+    <div id="output"></div>
+
+    <script>
+    let title = document.getElementById("title");
+    let box = document.getElementsByClassName("box");
+    let li = document.querySelector("li");
+    let all = document.querySelectorAll("li");
+
+    document.getElementById("output").innerHTML= `
+    Text : ${title.textContent} <br>
+    Box Count : ${box.length} <br>
+    First LI Text : ${li.textContent} <br>
+    All LI Count : ${all.length}
+`;
+
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- Create a form with submit blocked using preventDefault(). Add a live character counter using the input event and run code inside DOMContentLoaded. ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ques 79</title>
+</head>
+<body>
+    
+    <form id="form1" action="" method="post">
+        <input type="text" name="firstName"  id="txt">
+        <input type="submit" value="submit">
+    </form>
+
+    <p id="demo">Count: 0</p>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("form1");
+            const text = document.getElementById("txt");
+            const count = document.getElementById("demo")
+
+            form.addEventListener("submit", function (event){
+                event.preventDefault()
+            });
+
+            text.addEventListener("input", function (){
+                let n = text.value.length
+                count.textContent = "Letters: " + n
+            });
+        })
+
+
+
+    </script>
+</body>
+</html>

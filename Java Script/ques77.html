@@ -1,0 +1,42 @@
+<!-- Create two buttons: one uses an onclick attribute, the other uses addEventListener. The second one should work only once (remove it with removeEventListener). ☐ -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ques 77</title>
+</head>
+<body>
+
+    <h2>Event Handling Example</h2>
+    <button onclick="showMessage()">
+        Click Me 
+    </button>
+
+    <button id="eventBtn">
+        Click Me 
+    </button>
+
+    <p id="output">Click any button to see the result.</p>
+
+    <script>
+        function showMessage() {
+            document.getElementById("output").innerHTML =
+                "Button 1 clicked using onclick!";
+        }
+
+        function secondMessage() {
+            document.getElementById("output").innerHTML =
+                "Button 2 clicked! This works only once.";
+
+            eventBtn.removeEventListener("click", secondMessage);
+        }
+
+        const eventBtn = document.getElementById("eventBtn");
+
+        eventBtn.addEventListener("click", secondMessage);
+
+    </script>
+
+</body>
+</html>

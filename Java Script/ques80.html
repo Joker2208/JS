@@ -1,0 +1,40 @@
+<!-- Without JavaScript (or with very little), build: an accordion using <details>, an input with required and pattern, and a modal using <dialog> that opens with showModal() and closes with a form button. ☐ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ques 80</title>
+</head>
+<body>
+    <details>
+        <summary>Accordion</summary>
+        <p>Hello</p>
+        <p>Dipesh</p>
+        <p>Welcome to JS</p>
+    </details>
+
+    <form action="" method="post">
+        <input type="text" name="firstName" required pattern="[a-z A-Z]+" placeholder="Enter your name" title="Only letters">
+        <input type="submit" name="" id="">
+    </form>
+
+    <dialog id="info">
+        <h2>Welcome to JS</h2>
+        <form action="" method="dialog">
+         <input type="submit" value="Close Modal">
+        </form>
+    </dialog> <br><br><br>
+
+    <button id="btn">Open Modal</button>
+
+    <script>
+        const button = document.getElementById("btn");
+        const data = document.getElementById("info");
+
+        button.addEventListener("click" , function (){
+            data.showModal()
+        })
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!-- Show the key pressed using keydown in a <div>. Create a box that changes colour on mouseover and returns on mouseout. ☐ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ques 78</title>
+</head>
+<body>
+
+    <div id="demo">
+        <input id="key" type="text" placeholder="Press any key!!">
+    </div> <br><br>
+
+    <div id="box" style="width:200px;height:100px;padding:16px;border:1px solid #000;">
+        Move mouse on here...
+    </div>
+
+    <script>
+        const k = document.getElementById("key");
+
+        k.addEventListener("keydown", function (event){
+            document.getElementById("demo").innerHTML = "You pressed: " + event.key
+        });
+
+        const b = document.getElementById("box");
+
+        b.addEventListener("mouseover", function () {
+            box.innerHTML = "Mouse is over me!"
+        });
+
+        
+        b.addEventListener("mouseout", function () {
+            box.innerHTML = "Mouse is out!"
+        });
+    </script>
+    
+</body>
+</html>
