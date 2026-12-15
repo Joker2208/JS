@@ -1,0 +1,16 @@
+.logo {
+    margin-right: auto;
+    font-size: large;
+}
+
+.nav {
+    background-color: black;
+    padding: 20px;
+    display: flex;
+    gap: 5px;
+}
+
+.link {
+    color: red;
+    text-decoration: none;
+}
