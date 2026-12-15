@@ -36,3 +36,5 @@
 - **Safety Observations (PII-Redacted, Zero Worker Names):**
   - `"Unverified injury rumour reported near L3 edge (worker details withheld; under verification)"` — Acknowledged by `safety@site.demo`
   - `"Safety near-miss observed at L3 edge (fall protection harness); corrected on site, no injuries"` — Acknowledged by `safety@site.demo`
+
+ok ok got it 
