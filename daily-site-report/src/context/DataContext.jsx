@@ -10,6 +10,7 @@ export function DataProvider({children}) {
     const { user, role } = useContext(AuthContext);
     const [loading,setLoading] =useState(false);
     const [error, setError] = useState(null);
+    const [plannerNotes, setPlannerNotes] = useState([]);
     const [reloadKey, setReloadKey] = useState(0);
 
     const refreshData = () => {
@@ -20,6 +21,7 @@ export function DataProvider({children}) {
        async function loadSiteData() {
         if (!user || !role || role === 'client'){
             setData(null);
+            setPlannerNotes([]);
             setLoading(false);
             return;
         }
@@ -37,7 +39,15 @@ export function DataProvider({children}) {
                 setData(merged);
             } else {
                 setData(null);
-            } 
+            }
+            const notesSnap = await get(ref(db, "reports/plannerNotes"));
+            if (notesSnap.exists()) {
+                const list = Object.entries(notesSnap.val()).map(([id, note]) => ({ id, ...note }));
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                setPlannerNotes(list);
+            } else {
+                setPlannerNotes([]);
+            }
         } catch (err) {
             setError(err.message);
         }
@@ -47,7 +57,7 @@ export function DataProvider({children}) {
     }, [user,role,reloadKey]);
     
     return (
-        <DataContext.Provider value = {{data, loading, error, refreshData}}>
+        <DataContext.Provider value = {{data, loading, error, refreshData, plannerNotes}}>
             {children}
         </DataContext.Provider>
     );

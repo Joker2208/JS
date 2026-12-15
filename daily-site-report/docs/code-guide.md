@@ -46,3 +46,11 @@ A short plain-English guide to what the brain files do and which variables/keys 
 | `scheduleComparison` | **E3:** Schedule vs actual status (5 rows) | `date`, `trade`, `planned_activity`, `activity_id`, `actualStatus`, `evidence` |
 | `issues` | Passed through from `auditInputs` | `id`, `type`, `reason` |
 | `silentGaps` | Passed through from `auditInputs` | `trade`, `activity_id`, `planned_activity`, `gate_count` |
+
+---
+
+## 3. `src/utils/mockLlmExtractor.js` & `src/utils/evaluateExtraction.js`
+
+- **`extractByMockLlm(data)`** (async, ~450ms simulated delay): Mimics an LLM extractor and intentionally makes realistic AI mistakes (misses `22 vs 19` conflict, guesses `"40m short"`, softens `M004`, skips Hinglish `T002`) returned in `aiMistakes`.
+- **`evaluateExtraction(ruleReport, llmReport)`**: Scores both pipelines across 7 ground-truth checks and returns `{ totalChecks, ruleScore, llmScore, rulePercent, llmPercent, checks }`.
+

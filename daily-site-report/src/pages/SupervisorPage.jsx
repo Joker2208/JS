@@ -1,17 +1,21 @@
 import { useContext, useState } from "react"
-import { push, ref } from "firebase/database"
+import { push, ref, update } from "firebase/database"
 import { db } from "../firebase"
 import PortalLayout from "../components/PortalLayout"
 import LoadingCones from "../components/LoadingCones"
+import PlannerNotesCard from "../components/PlannerNotesCard"
+import { AuthContext } from "../context/AuthContext"
 import { DataContext } from "../context/DataContext"
 import { extractByRules } from "../utils/ruleExtractor"
 import styles from "../styles/portal.module.scss"
 
 const SupervisorPage = () => {
-    const { data, loading, error, refreshData } = useContext(DataContext);
+    const { data, loading, error, refreshData, plannerNotes } = useContext(DataContext);
+    const { user } = useContext(AuthContext);
     const [sender, setSender] = useState("Plumbing supv");
     const [text, setText] = useState("");
     const [saving, setSaving] = useState(false);
+    const [approvingNoteId, setApprovingNoteId] = useState(null);
 
     let report = null
     if(data){
@@ -32,6 +36,28 @@ const SupervisorPage = () => {
         refreshData();
       } finally {
         setSaving(false);
+      }
+    }
+
+    async function handleApproveNote(note) {
+      if (!note?.id) return;
+      setApprovingNoteId(note.id);
+      try {
+        await update(ref(db, `reports/plannerNotes/${note.id}`), {
+          supervisorApproved: true,
+          supervisorBy: user.email,
+        });
+        await push(ref(db, "auditLog"), {
+          action: "planner_note_supervisor_approved",
+          actor: user.email,
+          role: "supervisor",
+          itemId: note.id,
+          note: note.text,
+          timestamp: new Date().toISOString(),
+        });
+        refreshData();
+      } finally {
+        setApprovingNoteId(null);
       }
     }
 
@@ -110,6 +136,13 @@ const SupervisorPage = () => {
             ))}
           </ul>
         </section>
+
+        <PlannerNotesCard
+          notes={plannerNotes}
+          actionRole="supervisor"
+          onApproveNote={handleApproveNote}
+          approvingId={approvingNoteId}
+        />
        </div>
        }
 

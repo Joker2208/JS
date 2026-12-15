@@ -3,6 +3,7 @@ import { get, ref } from "firebase/database";
 import { db } from "../firebase";
 import PortalLayout from "../components/PortalLayout";
 import LoadingCones from "../components/LoadingCones";
+import PlannerNotesCard from "../components/PlannerNotesCard";
 import styles from "../styles/portal.module.scss";
 
 const ClientPage = () => {
@@ -157,6 +158,11 @@ const ClientPage = () => {
               ))}
             </ul>
           </section>
+
+          <PlannerNotesCard
+            notes={published.plannerNotes || []}
+            showApprovalStatus={false}
+          />
         </div>
       )}
     </PortalLayout>
