@@ -1,0 +1,92 @@
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: $color-dark;
+  color: #fff;
+  border-bottom: 4px solid $color-primary;
+  padding: $space-3 $space-4;
+}
+
+.headerInner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+
+  h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.15rem;
+  }
+}
+
+.portalTag {
+  color: $color-primary;
+  font-weight: 700;
+}
+
+.userBar {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  flex-wrap: wrap;
+}
+
+.userEmail {
+  font-size: 0.9rem;
+  color: #e0e0e0;
+}
+
+.roleBadge {
+  background: rgba($color-primary, 0.2);
+  color: #ffb74d;
+  border: 1px solid $color-primary;
+  border-radius: 999px;
+  padding: 2px $space-3;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.signOutBtn {
+  @include button($color-primary);
+  padding: $space-1 $space-3;
+  font-size: 0.85rem;
+}
+
+.main {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: $space-6 $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+
+  .main {
+    max-width: 100%;
+    padding: 0;
+  }
+}

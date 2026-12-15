@@ -1,0 +1,32 @@
+@use "variables" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: $font-main;
+  background: $color-bg;
+  color: $color-text;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 $space-3;
+  color: $color-dark;
+}
+
+a {
+  color: $color-primary-dark;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

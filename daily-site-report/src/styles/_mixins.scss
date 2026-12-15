@@ -1,0 +1,29 @@
+@use "variables" as *;
+
+@mixin card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  padding: $space-4;
+  box-shadow: $shadow-card;
+}
+
+@mixin button($bg: $color-primary) {
+  background: $bg;
+  color: #fff;
+  border: none;
+  border-radius: $radius;
+  padding: $space-2 $space-4;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+}
+
+@mixin from-tablet {
+  @media (min-width: $breakpoint-md) {
+    @content;
+  }
+}

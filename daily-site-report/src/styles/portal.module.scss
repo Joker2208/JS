@@ -1,0 +1,137 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: $space-3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.statCard {
+  @include card;
+  padding: $space-3;
+  border-top: 3px solid $color-primary;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.statLabel {
+  font-size: 0.8rem;
+  color: $color-text-muted;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.statValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $color-dark;
+}
+
+.card {
+  @include card;
+}
+
+.sectionTitle {
+  margin: 0 0 $space-3;
+  font-size: 1.1rem;
+  border-left: 4px solid $color-primary;
+  padding-left: $space-2;
+}
+
+.itemList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.itemRow {
+  padding: $space-3;
+  background: $color-bg;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: $color-text-muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.sourcePill {
+  background: rgba($color-primary, 0.12);
+  color: $color-primary-dark;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.verbatim {
+  margin-top: $space-1;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: $color-text;
+  background: $color-surface;
+  border-left: 3px solid $color-warning;
+  padding: $space-1 $space-2;
+  border-radius: 4px;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  @include from-tablet {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  select,
+  input {
+    padding: $space-2 $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font: inherit;
+    background: $color-surface;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  input {
+    flex: 1;
+  }
+
+  button {
+    @include button;
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}

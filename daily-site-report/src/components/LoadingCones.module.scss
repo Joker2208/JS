@@ -1,0 +1,54 @@
+@use "../styles/variables" as *;
+
+.wrap {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+}
+
+.fullPage {
+  min-height: 100vh;
+}
+
+.cones {
+  display: flex;
+  align-items: flex-end;
+  gap: $space-4;
+}
+
+.cone {
+  animation: hopForward 0.9s ease-in-out infinite;
+  transform-origin: bottom center;
+
+  &:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes hopForward {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  35% {
+    transform: translate(6px, -14px) rotate(8deg);
+  }
+  60% {
+    transform: translate(8px, 0) rotate(0deg);
+  }
+}
+
+.text {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: $color-text-muted;
+  letter-spacing: 0.04em;
+}
