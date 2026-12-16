@@ -2,6 +2,8 @@ import { useState } from "react"
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import styles from "./LoginPage.module.scss"
+import PasswordInput from "../components/PasswordInput";
+import modalStyles from "../components/Modal.module.scss"
 
 // Email/password sign-in page using Firebase AuthContext
 const LoginPage = () => {
@@ -9,7 +11,7 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
-  const { login, register, resetPass } = useContext(AuthContext);
+  const { login, register, resetPass, suspendedMsg, clearSuspendedMsg } = useContext(AuthContext);
   const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] = useState("login");
   const [info, setInfo] = useState("");
@@ -83,8 +85,7 @@ const LoginPage = () => {
         {/* Masked password input field */}
         {mode !== "reset" && 
         <label className={styles.field}> Password
-          <input
-            type="password"
+          <PasswordInput 
             value={pass}
             onChange={(e) => setPass(e.target.value)}
             placeholder="Enter your password" required />
@@ -130,8 +131,27 @@ const LoginPage = () => {
           </button>
         )}
       </div>
-            </form>
+      </form>
+
+      {/* Warning popup displayed when a suspended user attempts to sign in */}
+      {suspendedMsg && (
+        <div className={modalStyles.backdrop} role="dialog" aria-modal="true" aria-labelledby="suspended-title">
+          <div className={`${modalStyles.dialog} ${modalStyles.dialogDanger}`}>
+            <div className={modalStyles.header}>
+              <h3 id="suspended-title" className={modalStyles.title}>Account Suspended</h3>
+            </div>
+            <div className={modalStyles.body}>
+              <p style={{ margin: 0 }}>{suspendedMsg}</p>
+            </div>
+            <div className={modalStyles.actions}>
+              <button type="button" onClick={clearSuspendedMsg} className={modalStyles.dangerBtn}>
+                OK, Got It
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+    </div>
   )
 }
 

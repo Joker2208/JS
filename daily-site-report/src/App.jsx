@@ -17,7 +17,7 @@ import PlannerPage from "./pages/PlannerPage"
 import ClientPage from "./pages/ClientPage"
 import ManagerPage from "./pages/ManagerPage"
 import SuperAdminPage from "./pages/SuperAdminPage"
-
+import ResetPasswordPage from "./pages/ResetPasswordPage"
 
 // Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
 function App() {
@@ -56,6 +56,8 @@ function App() {
     <Routes>
       {/* Login route: if already signed in, redirect away from /login to their portal */}
       <Route path="/login" element={user ? <Navigate to={USER_ROUTES[role] || "/"} replace /> : <LoginPage />}/>
+
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route path="/supervisor" element={
       <ProtectedRoute allowedRole="supervisor">

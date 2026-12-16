@@ -1,8 +1,10 @@
-import { useContext, useEffect,useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { onValue, push, ref, set, update } from "firebase/database"
 import { db, createAccountAsAdmin } from "../firebase"
 import PortalLayout from "../components/PortalLayout"
 import LoadingCones from "../components/LoadingCones"
+import PasswordInput from "../components/PasswordInput"
+import ConfirmModal from "../components/ConfirmModal"
 import { AuthContext } from "../context/AuthContext"
 import styles from "../styles/portal.module.scss"
 
@@ -20,6 +22,9 @@ const SuperAdminPage = () => {
     const [newPass, setNewPass] = useState("");
     const [newRole, setNewRole] = useState("supervisor");
     const [creating, setCreating] = useState(false);
+    // Holds pending { type: "suspend" | "reactivate" | "delete", uid, email } awaiting warning confirmation
+    const [pendingAction, setPendingAction] = useState(null);
+    const [actionBusy, setActionBusy] = useState(false);
 
     useEffect(() => {
       const unsubscribe = onValue(ref(db, "users"), (snap) => {
@@ -103,6 +108,71 @@ const SuperAdminPage = () => {
         }
     }
 
+    // Executes Suspend, Reactivate, or Delete after the Superadmin confirms the warning popup
+    async function handleConfirmAction() {
+        if (!pendingAction) return;
+        const { type, uid, email } = pendingAction;
+        if (uid === user.uid) {
+            setError("You cannot suspend or delete your own admin account.");
+            setPendingAction(null);
+            return;
+        }
+
+        setActionBusy(true);
+        setError("");
+        setStatusMsg("");
+
+        try {
+            if (type === "suspend" || type === "reactivate") {
+                const nextSuspended = type === "suspend";
+                await update(ref(db, "users/" + uid), { suspended: nextSuspended });
+                await push(ref(db, "auditLog"), {
+                    action: nextSuspended ? "user_suspended" : "user_reactivated",
+                    actor: user.email,
+                    role: "superadmin",
+                    itemId: uid,
+                    note: `${email || uid}`,
+                    timestamp: new Date().toISOString(),
+                });
+                setStatusMsg(
+                    nextSuspended
+                        ? `Suspended ${email || uid}. They can no longer sign in.`
+                        : `Reactivated ${email || uid}.`
+                );
+            } else if (type === "delete") {
+                // Verify via Firebase ID token so /api/delete-user deletes both Auth and DB user records
+                const token = await user.getIdToken();
+                const res = await fetch("/api/delete-user", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ uid }),
+                });
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(payload.error || "Failed to delete user account.");
+                }
+                await push(ref(db, "auditLog"), {
+                    action: "user_deleted",
+                    actor: user.email,
+                    role: "superadmin",
+                    itemId: uid,
+                    note: `${email || uid}`,
+                    timestamp: new Date().toISOString(),
+                });
+                setStatusMsg(`Deleted ${email || uid}.`);
+            }
+            setPendingAction(null);
+        } catch (err) {
+            setError(err.message);
+            setPendingAction(null);
+        } finally {
+            setActionBusy(false);
+        }
+    }
+
   return (
     <PortalLayout title="Superadmin">
       {/* Show loader while users list is fetched from Firebase */}
@@ -132,13 +202,11 @@ const SuperAdminPage = () => {
                 placeholder="User email"
                 required
               />
-              <input
-                type="password"
+              <PasswordInput
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
                 placeholder="Temp password (6+ chars)"
                 minLength={6}
-                required
               />
               <select value={newRole} onChange={(e) => setNewRole(e.target.value)}>
                 <option value="">Unassigned</option>
@@ -168,13 +236,16 @@ const SuperAdminPage = () => {
                   <thead>
                     <tr>
                       <th>User</th>
+                      <th>Status</th>
                       <th>Current Role</th>
                       <th>Assign Role</th>
+                      <th>Account Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {userList.map((u) => {
                       const isSelf = u.uid === user.uid;
+                      const isSuspended = Boolean(u.suspended);
                       const selectedRole = draftRoles[u.uid] ?? "";
                       const unchanged = selectedRole === (u.role || "");
 
@@ -185,6 +256,11 @@ const SuperAdminPage = () => {
                               <strong>{u.email || "No email saved"}</strong>
                             </div>
                             <div className={styles.monoCell}>{u.uid}</div>
+                          </td>
+                          <td>
+                            <span className={isSuspended ? styles.badgeDanger : styles.badgeSuccess}>
+                              {isSuspended ? "Suspended" : "Active"}
+                            </span>
                           </td>
                           <td>
                             <span className={u.role ? styles.badgeSuccess : styles.badgeWarning}>
@@ -219,6 +295,38 @@ const SuperAdminPage = () => {
                               </button>
                             </div>
                           </td>
+                          <td>
+                            {!isSelf && (
+                              <div className={styles.meta}>
+                                <button
+                                  type="button"
+                                  className={styles.secondaryBtn}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: isSuspended ? "reactivate" : "suspend",
+                                      uid: u.uid,
+                                      email: u.email,
+                                    })
+                                  }
+                                >
+                                  {isSuspended ? "Reactivate" : "Suspend"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.secondaryBtn}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "delete",
+                                      uid: u.uid,
+                                      email: u.email,
+                                    })
+                                  }
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -228,6 +336,37 @@ const SuperAdminPage = () => {
             )}
           </section>
         </div>
+      )}
+
+      {/* Confirmation warning modal before suspending, reactivating, or deleting a user */}
+      {pendingAction && (
+        <ConfirmModal
+          tone={pendingAction.type === "reactivate" ? "warning" : "danger"}
+          title={
+            pendingAction.type === "delete"
+              ? "Delete User Account?"
+              : pendingAction.type === "suspend"
+              ? "Suspend User Account?"
+              : "Reactivate User Account?"
+          }
+          message={
+            pendingAction.type === "delete"
+              ? `Permanently delete ${pendingAction.email || pendingAction.uid}? This removes both their Firebase login and role profile and cannot be undone.`
+              : pendingAction.type === "suspend"
+              ? `Suspend ${pendingAction.email || pendingAction.uid}? They will immediately lose portal access and see a suspended-account notice when trying to sign in.`
+              : `Restore portal access for ${pendingAction.email || pendingAction.uid}?`
+          }
+          confirmLabel={
+            pendingAction.type === "delete"
+              ? "Delete Account"
+              : pendingAction.type === "suspend"
+              ? "Suspend Account"
+              : "Reactivate Account"
+          }
+          busy={actionBusy}
+          onConfirm={handleConfirmAction}
+          onCancel={() => setPendingAction(null)}
+        />
       )}
     </PortalLayout>
   )

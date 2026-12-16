@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword ,onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { EmailAuthProvider, reauthenticateWithCredential,updatePassword, createUserWithEmailAndPassword ,onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, db } from "../firebase";
 import { createContext, useEffect, useState } from "react";
 import { get, ref, set } from "firebase/database";
@@ -10,34 +10,49 @@ export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading,setLoading] = useState(true);
     const [role, setRole] = useState(null);
+    const [suspendedMsg,setSuspendedMsg] = useState("");
 
+    const clearSuspendedMsg = () => {
+        setSuspendedMsg("");
+    }
 
     // Subscribe once on mount to Firebase auth changes (login, logout, or session restore)
     useEffect (() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-        // Save the current Firebase user (or null) in state
-        setUser(currentUser);
-
-        // If a user is signed in, look up their role under users/{uid}/role in Realtime Database
+      
         if(currentUser) {
             try {
                 // Build a database reference pointing to this user's role path
-                const address = ref(db, `users/${currentUser.uid}/role`);
+                const address = ref(db, `users/${currentUser.uid}`);
                 // Fetch the role snapshot once from Firebase
                 const snap = await get(address);
 
             // If the role exists in DB, save it; otherwise clear role to trigger "No Role Assigned"
             if(snap.exists()) {
-                setRole(snap.val());
+                const profile = snap.val();
+                if(profile?.suspended === true){
+                    setSuspendedMsg("Your account has been suspended. Please contact your Admin to restore access.");
+                    setUser(null);
+                    setRole(null);
+                    await signOut(auth);
+                    setLoading(false);
+                    return;
+                } else {
+                    setUser(currentUser);
+                    setRole(profile?.role || null);
+                }
             } else {
+                setUser(currentUser);
                 setRole(null);
             }
         }
             catch {
+                setUser(currentUser);
                 setRole(null);
             } 
-        } else {
+        } else if (!currentUser){
                 setRole(null);
+                setUser(null)
             }
             setLoading(false);
         });
@@ -45,6 +60,7 @@ export function AuthProvider({children}) {
 },[])
 
     const login = (email,password) => {
+        setSuspendedMsg("")
         return signInWithEmailAndPassword(auth,email,password)
     }
 
@@ -62,9 +78,14 @@ export function AuthProvider({children}) {
         {email: cred.user.email, role: null, createdAt: Date.now()});
         return cred;
     }
+    async function changePassword(currentPass, newPass) {
+        const cred = EmailAuthProvider.credential(auth.currentUser.email, currentPass);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+        await updatePassword(auth.currentUser, newPass);
+    }
     return (
         <AuthContext.Provider 
-            value={{user,loading,login,logout,role,resetPass, register }}>{children}
+            value={{user,loading,login,logout,role,resetPass, register, changePassword,suspendedMsg,clearSuspendedMsg }}>{children}
         </AuthContext.Provider>
     )
 }
