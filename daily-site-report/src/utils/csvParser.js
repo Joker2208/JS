@@ -1,3 +1,4 @@
+// Splits a single CSV line into fields while keeping commas inside double quotes intact
 export function parseCSVLine(line) {
   const values = [];
   let current = "";
@@ -25,6 +26,7 @@ export function parseCSVLine(line) {
   return values;
 }
 
+// Parses full CSV text into an array of row objects (empty cells become "", D-007)
 export function parseCSV(text) {
   const cleanText = text.replace(/^\uFEFF/, "");
   const lines = cleanText.split(/\r?\n/).filter((line) => line.trim() !== "");

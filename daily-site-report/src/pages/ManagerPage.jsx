@@ -10,6 +10,7 @@ import styles from "../styles/portal.module.scss"
 import { db } from "../firebase";
 
 
+// Site Manager portal: reviews conflicts/open questions, approves planner notes, issues final client report, and views audit log
 const ManagerPage = () => {
     const { data, loading, error, refreshData, plannerNotes } = useContext(DataContext);
     const { user } = useContext(AuthContext);
@@ -51,6 +52,7 @@ const ManagerPage = () => {
         ? report.conflicts.length > 0 || report.openQuestions.length > 0
         : false;
 
+    // Publishes the PII-redacted final report to reports/published (blocked until safety sign-offs & note) and logs to auditLog
     async function handleApproveAndIssue(e) {
         e.preventDefault();
         if (!report || !allSafetySigned || !managerNote.trim()) return;
@@ -103,6 +105,7 @@ const ManagerPage = () => {
         }
     }
 
+    // Approves a supervisor-verified planner note for Client viewing and updates published notes if already issued
     async function handleApproveNote(note) {
         if (!note?.id || !note.supervisorApproved) return;
         setApprovingNoteId(note.id);

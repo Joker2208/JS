@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import styles from "./PortalLayout.module.scss";
 
+// Shared top navigation bar (brand, user email, role badge, Sign Out) wrapping every portal page
 const PortalLayout = ({ title, children }) => {
   const { user, role, logout } = useContext(AuthContext);
   return (

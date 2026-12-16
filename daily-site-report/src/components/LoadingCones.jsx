@@ -1,5 +1,6 @@
 import styles from "./LoadingCones.module.scss";
 
+// Single animated SVG traffic cone used inside LoadingCones
 function TinyCone() {
   return (
     <svg
@@ -18,6 +19,7 @@ function TinyCone() {
   );
 }
 
+// Centered hopping 3-cone loader shown while auth or Firebase data is fetching
 const LoadingCones = ({ message = "Loading...", fullPage = false }) => {
   return (
     <div

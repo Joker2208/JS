@@ -13,6 +13,7 @@ const PlannerNotesCard = ({
 }) => {
   const [noteText, setNoteText] = useState("");
 
+  // Validates non-empty note text, delegates save to parent, and clears input on success
   async function handleSubmit(e) {
     e.preventDefault();
     const clean = noteText.trim();

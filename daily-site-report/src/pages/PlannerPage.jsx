@@ -11,6 +11,7 @@ import styles from "../styles/portal.module.scss";
 import { extractByMockLlm } from "../utils/mockLlmExtractor";
 import { evaluateExtraction } from "../utils/evaluateExtraction";
 
+// Project Planner portal: shows data audit issues, silent gaps, schedule vs actual (E3), planner notes, and AI benchmark
 const PlannerPage = () => {
   const { data, loading, error } = useContext(DataContext);
   const { user } = useContext(AuthContext);
@@ -44,6 +45,7 @@ const PlannerPage = () => {
     return () => unsubscribe();
   }, []);
 
+  // Saves a new planner note (starting unapproved for both Supervisor & Manager) and logs it to auditLog
   async function handleAddNote(text) {
     setSaving(true);
     try {
@@ -72,6 +74,7 @@ const PlannerPage = () => {
     }
   }
 
+  // Runs simulated Mock-LLM extraction and compares its accuracy against the Rule Engine (D-018)
   async function handleRunComparison() {
     setComparing(true);
     try {

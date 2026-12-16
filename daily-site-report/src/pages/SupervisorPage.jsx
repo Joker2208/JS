@@ -9,6 +9,7 @@ import { DataContext } from "../context/DataContext"
 import { extractByRules } from "../utils/ruleExtractor"
 import styles from "../styles/portal.module.scss"
 
+// Site Supervisor portal: views daily progress/planned items, posts live updates, and approves planner notes
 const SupervisorPage = () => {
     const { data, loading, error, refreshData, plannerNotes } = useContext(DataContext);
     const { user } = useContext(AuthContext);
@@ -22,6 +23,7 @@ const SupervisorPage = () => {
       report = extractByRules(data)
     }
 
+    // Saves a new supervisor field message under reports/liveUpdates (D-015) and reloads data
     async function handleAddUpdate(e) {
       e.preventDefault();
       setSaving(true);
@@ -39,6 +41,7 @@ const SupervisorPage = () => {
       }
     }
 
+    // Marks a planner note as supervisor-approved and records the action in auditLog (D-019)
     async function handleApproveNote(note) {
       if (!note?.id) return;
       setApprovingNoteId(note.id);

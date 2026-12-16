@@ -12,6 +12,7 @@ import ClientPage from "./pages/ClientPage"
 import ManagerPage from "./pages/ManagerPage"
 
 
+// Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
 function App() {
   const { user, role, loading, logout} = useContext(AuthContext);
 

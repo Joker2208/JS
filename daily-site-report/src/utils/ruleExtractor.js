@@ -2,6 +2,7 @@ import { auditInputs } from "./auditInputs.js";
 
 const SAFETY_REGEX = /\b(hurt|injury|harness|not tied|unsafe|accident)\b/i;
 
+// Splits messages into completed progress vs planned tomorrow, plus Hinglish transcripts (E1)
 function extractProgressAndPlanned(uniqueMessages, transcripts, validPhotos) {
   const progress = [];
   const planned = [];
@@ -58,6 +59,7 @@ function extractProgressAndPlanned(uniqueMessages, transcripts, validPhotos) {
   return { progress, planned };
 }
 
+// Uses gate attendance as primary count and flags mismatches against message counts (D-002)
 function extractLabourAndConflicts(attendance, uniqueMessages) {
   const labour = [];
   const conflicts = [];
@@ -107,6 +109,7 @@ function extractLabourAndConflicts(attendance, uniqueMessages) {
   return { labour, conflicts };
 }
 
+// Extracts work stoppages (delays) and material shortfalls (marked ambiguous if unit missing, D-014)
 function extractDelaysAndMaterials(uniqueMessages) {
   const delays = [];
   const materials = [];
@@ -141,6 +144,7 @@ function extractDelaysAndMaterials(uniqueMessages) {
   return { delays, materials };
 }
 
+// Escalates safety hazards verbatim internally and prepares PII-redacted text for Client view (D-003)
 function extractSafetyItems(uniqueMessages, transcripts) {
   const safety = [];
 
@@ -182,6 +186,7 @@ function extractSafetyItems(uniqueMessages, transcripts) {
   return safety;
 }
 
+// Generates follow-up questions for conflicts, ambiguous materials, safety rumours, gaps, and bad photos
 function buildOpenQuestions({ conflicts, materials, safety, silentGaps, issues }) {
   const questions = [];
 
@@ -229,7 +234,7 @@ function buildOpenQuestions({ conflicts, materials, safety, silentGaps, issues }
   return questions;
 }
 
-// Extension E3: compare planned schedule activities against extracted site status
+// Extension E3: compares planned schedule activities against extracted site status
 function compareSchedule(schedule, { progress, delays, materials, silentGaps }) {
   return schedule.map((item) => {
     const tradeLower = (item.trade || "").trim().toLowerCase();
@@ -256,6 +261,7 @@ function compareSchedule(schedule, { progress, delays, materials, silentGaps }) 
   });
 }
 
+// Main deterministic rule pipeline: runs auditInputs then builds all report sections with source IDs (D-018)
 export function extractByRules(data, reportDate = "2026-12-09") {
   const { uniqueMessages, validPhotos, issues, silentGaps } = auditInputs(data, reportDate);
   const transcripts = data?.transcripts || [];

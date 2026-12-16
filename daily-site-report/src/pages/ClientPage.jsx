@@ -6,6 +6,7 @@ import LoadingCones from "../components/LoadingCones";
 import PlannerNotesCard from "../components/PlannerNotesCard";
 import styles from "../styles/portal.module.scss";
 
+// Client Viewer portal: reads only Manager-approved, PII-redacted reports/published and supports Print/PDF (D-016)
 const ClientPage = () => {
   const [published, setPublished] = useState(null);
   const [loading, setLoading] = useState(true);

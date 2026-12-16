@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import styles from "./LoginPage.module.scss"
 
+// Email/password sign-in page using Firebase AuthContext
 const LoginPage = () => {
   
 const[email, setEmail] = useState("");
@@ -11,6 +12,7 @@ const[error, setError] = useState("");
 const {login} = useContext(AuthContext);
 const [submitting, setSubmitting] = useState(false);
 
+// Submits credentials to Firebase Auth and displays any sign-in error
 async function handleSubmit(e) {
   setSubmitting(true);
   e.preventDefault()

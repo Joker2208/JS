@@ -7,6 +7,7 @@ import { extractByMockLlm } from "./mockLlmExtractor";
 import { evaluateExtraction } from "./evaluateExtraction";
 import { extractByRules } from "./ruleExtractor";
 
+// Reads a CSV file from public/data during Node-based Vitest integration tests
 function loadCSV(fileName) {
   const data = path.resolve(process.cwd(), "public/data", fileName);
   const text = fs.readFileSync(data, "utf8");

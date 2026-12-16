@@ -4,6 +4,8 @@ import { createContext, useEffect, useState } from "react";
 import { get, ref } from "firebase/database";
 
 export const AuthContext = createContext(null);
+
+// Tracks Firebase login state, fetches users/{uid}/role, and provides login/logout helpers
 export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading,setLoading] = useState(true);
@@ -36,10 +38,12 @@ export function AuthProvider({children}) {
         return () => unsubscribe();
 },[])
 
+    // Wraps Firebase email/password sign-in
     const login = (email,password) => {
         return signInWithEmailAndPassword(auth,email,password)
     }
 
+    // Signs out the current Firebase user
     const logout = () => {
         return signOut(auth)
     }

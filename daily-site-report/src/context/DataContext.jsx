@@ -5,6 +5,8 @@ import { db } from "../firebase";
 import { AuthContext } from "./AuthContext";
 
 export const DataContext = createContext(null);
+
+// Loads siteData, live supervisor updates, and planner notes for internal roles (blocked for client)
 export function DataProvider({children}) {
     const [data, setData] = useState(null);
     const { user, role } = useContext(AuthContext);
@@ -13,6 +15,7 @@ export function DataProvider({children}) {
     const [plannerNotes, setPlannerNotes] = useState([]);
     const [reloadKey, setReloadKey] = useState(0);
 
+    // Increments reloadKey to re-run the fetch effect after new updates or approvals
     const refreshData = () => {
         setReloadKey((key) => key + 1);
     }

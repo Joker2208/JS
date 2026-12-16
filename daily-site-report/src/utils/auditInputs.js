@@ -1,3 +1,4 @@
+// Audits raw site datasets: removes duplicate messages, quarantines bad photos, and flags silent trades
 export function auditInputs(data, reportDate = "2026-12-09") {
     const uniqueMessages = [];
     const validPhotos = [];

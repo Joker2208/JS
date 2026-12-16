@@ -1,6 +1,7 @@
 import { describe,it,expect } from "vitest";
 import { auditInputs } from "./auditInputs";
 
+// Unit tests for null input guard and duplicate message detection
 describe("auditInputs", () => {
     it("returns empty arrays when data is null", () => {
         const result = auditInputs(null);

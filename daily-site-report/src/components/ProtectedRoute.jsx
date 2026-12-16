@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
+// Home route path for each Firebase user role
 export const USER_ROUTES = {
         supervisor: "/supervisor",
         client: "/client",
@@ -10,6 +11,7 @@ export const USER_ROUTES = {
         safety: "/safety"
     };
 
+// Route guard: redirects logged-out users to /login and shows Access Denied on wrong role (D-011)
 const ProtectedRoute = ({allowedRole, children}) => {
     const {user, role, logout} = useContext(AuthContext)
     if(!user) {

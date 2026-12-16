@@ -8,6 +8,7 @@ import { extractByRules } from "../utils/ruleExtractor"
 import styles from "../styles/portal.module.scss"
 import { AuthContext } from "../context/AuthContext"
 
+// Safety Officer portal: displays verbatim safety hazards and records mandatory sign-offs
 const SafetyPage = () => {
     const { data, loading, error } = useContext(DataContext);
     const { user } = useContext(AuthContext);
@@ -33,6 +34,7 @@ const SafetyPage = () => {
         safetySignoff()
     }, [])
 
+    // Saves named Safety Officer acknowledgement to reports/safetySignoffs and append-only auditLog
     async function handleAcknowledge(item) {
         setSavingId(item.id);
 

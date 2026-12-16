@@ -1,11 +1,13 @@
 import { parseCSV }  from './csvParser'
 
+// Fetches a single CSV file from /data and parses it into row objects
 async function loadCSV(fileName) {
     const res = await fetch(`/data/${fileName}`)
     const text = await res.text();
     return parseCSV(text)
 }
 
+// Loads all 6 site CSV datasets sequentially (used for local checks and Firebase seeding)
 export async function loadAllData() {
     const messages = await loadCSV("messages.csv")
     const attendance = await loadCSV("attendance.csv")

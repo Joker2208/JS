@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { initializeAuth, browserSessionPersistence } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
 // Read Firebase configuration from Vite environment variables (.env)
@@ -15,5 +15,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+// Shared Firebase Authentication and Realtime Database instances used across the app
+export const auth = initializeAuth(app,{persistence : browserSessionPersistence});
 export const db = getDatabase(app);
