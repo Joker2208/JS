@@ -16,7 +16,7 @@ import SafetyPage from "./pages/SafetyPage"
 import PlannerPage from "./pages/PlannerPage"
 import ClientPage from "./pages/ClientPage"
 import ManagerPage from "./pages/ManagerPage"
-import SuperAdminPage from "./pages/SuperadminPage"
+import SuperAdminPage from "./pages/SuperAdminPage"
 
 
 // Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
