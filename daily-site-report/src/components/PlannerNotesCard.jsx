@@ -33,7 +33,10 @@ const PlannerNotesCard = ({
 
   return (
     <section className={styles.card}>
-      <h3 className={styles.sectionTitle}>Planner Notes</h3>
+      <div className={styles.cardHeader}>
+        <h3 className={styles.sectionTitle}>Planner Notes</h3>
+        <span className={styles.badgeNeutral}>{notes.length} {notes.length === 1 ? "note" : "notes"}</span>
+      </div>
 
       {/* Only show the create-note form on PlannerPage (where onAddNote prop is passed) */}
       {onAddNote && (
@@ -53,7 +56,7 @@ const PlannerNotesCard = ({
 
       {/* Show empty state if there are no notes, otherwise render the note list */}
       {notes.length === 0 ? (
-        <p>No planner notes yet.</p>
+        <p className={styles.emptyState}>No planner notes yet.</p>
       ) : (
         <ul className={styles.itemList}>
           {/* Loop over each planner note and determine which approval badges/buttons apply */}
@@ -71,26 +74,26 @@ const PlannerNotesCard = ({
             return (
               <li key={item.id || idx} className={styles.itemRow}>
                 {/* Note message body */}
-                <strong>{item.text}</strong>
-                {/* Author and creation timestamp pills */}
+                <span className={styles.itemTitle}>{item.text}</span>
+                {/* Author and creation timestamp */}
                 <div className={styles.meta}>
                   <span className={styles.sourcePill}>Planner</span>
                   {item.author && <span>{item.author}</span>}
                   {item.createdAt && (
-                    <span>{new Date(item.createdAt).toLocaleString()}</span>
+                    <span>· {new Date(item.createdAt).toLocaleString()}</span>
                   )}
                 </div>
 
-                {/* Internal roles see Supervisor & Manager approval badges; Client hides this noise */}
+                {/* Internal roles see semantic green/amber Supervisor & Manager approval badges; Client hides this noise */}
                 {showApprovalStatus && (
                   <div className={styles.meta}>
-                    <span className={styles.sourcePill}>
+                    <span className={supApproved ? styles.badgeSuccess : styles.badgeWarning}>
                       Supervisor:{" "}
                       {supApproved
                         ? `Approved (${item.supervisorBy || "Supervisor"})`
                         : "Pending"}
                     </span>
-                    <span className={styles.sourcePill}>
+                    <span className={mgrApproved ? styles.badgeSuccess : styles.badgeWarning}>
                       Manager:{" "}
                       {mgrApproved
                         ? `Approved (${item.managerBy || "Manager"})`

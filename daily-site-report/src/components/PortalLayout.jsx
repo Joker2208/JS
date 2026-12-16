@@ -12,17 +12,20 @@ const PortalLayout = ({ title, children }) => {
       {/* Sticky dark-slate header with orange bottom border (hidden when printing Client PDF) */}
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          {/* Left side: construction cone icon + app name + active portal title */}
+          {/* Left side: construction cone icon, project title, and active portal context */}
           <div className={styles.brand}>
             <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M13 4h6l4 21H9L13 4z" fill="#f57c00" />
+              <path d="M13 4h6l4 21H9L13 4z" fill="#c2410c" />
               <path d="M11.8 11h8.4l.7 3.8H11.1l.7-3.8z" fill="#ffffff" />
               <path d="M10.4 18.5h11.2l.7 3.5H9.7l.7-3.5z" fill="#ffffff" />
-              <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#e65100" />
+              <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#9a3412" />
             </svg>
-            <h1>
-              Daily Site Report <span className={styles.portalTag}>— {title}</span>
-            </h1>
+            <div>
+              <h1>
+                Daily Site Report <span className={styles.portalTag}>· {title}</span>
+              </h1>
+              <span className={styles.brandSub}>Riverside Tower · Field Logbook · 2026-12-09</span>
+            </div>
           </div>
 
           {/* Right side: user identity, role pill, and Sign Out button */}

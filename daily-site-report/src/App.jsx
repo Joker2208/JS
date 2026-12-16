@@ -11,10 +11,12 @@ import { USER_ROUTES } from "./components/ProtectedRoute"
 // Import all 5 role portal pages and the full-page loading animation
 import SupervisorPage from "./pages/SupervisorPage"
 import LoadingCones from "./components/LoadingCones"
+import RoleStatusScreen from "./components/RoleStatusScreen"
 import SafetyPage from "./pages/SafetyPage"
 import PlannerPage from "./pages/PlannerPage"
 import ClientPage from "./pages/ClientPage"
 import ManagerPage from "./pages/ManagerPage"
+import SuperAdminPage from "./pages/SuperadminPage"
 
 
 // Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
@@ -38,11 +40,15 @@ function App() {
   } else {
     // Signed-in user whose UID has no role assigned in Realtime Database
     fallbackElement = (
-      <div>
-        <p>Email: {user.email}</p>
-        <p>Role: No Role Assigned</p>
-        <button onClick={logout}>Sign Out</button>
-      </div>
+      <RoleStatusScreen
+        tone="warning"
+        badge="Account Setup"
+        title="No Role Assigned"
+        description="Your account does not have an active site role yet. Ask the Site Admin to assign your role or sign out below."
+        email={user.email}
+        role={role}
+        onSignOut={logout}
+      />
     );
   }
   return ( 
@@ -50,7 +56,7 @@ function App() {
     <Routes>
       {/* Login route: if already signed in, redirect away from /login to their portal */}
       <Route path="/login" element={user ? <Navigate to={USER_ROUTES[role] || "/"} replace /> : <LoginPage />}/>
-      {/* Site Supervisor portal (only accessible to users with role === "supervisor") */}
+
       <Route path="/supervisor" element={
       <ProtectedRoute allowedRole="supervisor">
       <SupervisorPage />
@@ -58,37 +64,34 @@ function App() {
   }
 />
 
-    {/* Safety Officer portal (only accessible to users with role === "safety") */}
     <Route path="/safety" element={
         <ProtectedRoute allowedRole="safety">
             <SafetyPage />
         </ProtectedRoute>
       }
     />
-
-    
-      {/* Project Planner portal (only accessible to users with role === "planner") */}
-      <Route path="/planner" element={
+          <Route path="/planner" element={
           <ProtectedRoute allowedRole="planner">
             <PlannerPage />
           </ProtectedRoute>
         }
       />
-
-
-      {/* Site Manager portal (only accessible to users with role === "manager") */}
       <Route path="/manager" element={
           <ProtectedRoute allowedRole="manager">
             <ManagerPage />
           </ProtectedRoute>
         }
       />
-
-
-      {/* Client portal (only accessible to users with role === "client") */}
       <Route path="/client" element={
           <ProtectedRoute allowedRole="client">
             <ClientPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="/superadmin" element={
+          <ProtectedRoute allowedRole="superadmin">
+            <SuperAdminPage />
           </ProtectedRoute>
         }
       />

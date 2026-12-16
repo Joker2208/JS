@@ -11,22 +11,31 @@ body {
   font-family: $font-main;
   background: $color-bg;
   color: $color-text;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0 0 $space-3;
   color: $color-dark;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0 0 $space-2;
 }
 
 a {
   color: $color-primary-dark;
+  text-underline-offset: 2px;
 }
 
 @media print {
   body {
     background: #fff;
+    font-size: 12px;
   }
 }

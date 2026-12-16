@@ -109,59 +109,106 @@ const PlannerPage = () => {
       {/* Render all Planner sections once report is ready */}
       {!loading && !error && report && (
         <div className={styles.stack}>
-          {/* Card 1: Duplicate messages (M005) and quarantined photos (P102, P103) */}
-          <section className={styles.card}>
-            <h3 className={styles.sectionTitle}>Data Quality Issues</h3>
-            <ul className={styles.itemList}>
-              {report.issues.map((item) => (
-                <li key={item.id} className={styles.itemRow}>
-                  <div className={styles.meta}>
-                    <span className={styles.sourcePill}>{item.id}</span>
-                    <span>{item.type}</span>
-                  </div>
-                  <strong>{item.reason}</strong>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {/* Top 2-column audit summary: Data Quality Issues alongside Silent Trade Gaps */}
+          <div className={styles.twoCol}>
+            {/* Card 1: Duplicate messages (M005) and quarantined photos (P102, P103) */}
+            <section className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h3 className={styles.sectionTitle}>Data Quality Issues</h3>
+                <span className={styles.badgeWarning}>{report.issues.length} quarantined</span>
+              </div>
+              <ul className={styles.itemList}>
+                {report.issues.map((item) => (
+                  <li key={item.id} className={styles.itemRow}>
+                    <div className={styles.rowTop}>
+                      <span className={styles.itemTitle}>{item.reason}</span>
+                      <span className={styles.sourcePill}>{item.id}</span>
+                    </div>
+                    <div className={styles.meta}>
+                      <span className={styles.badgeWarning}>{item.type}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          {/* Card 2: Scheduled trades with workers at gate but zero messages/photos (Plumbing A120) */}
-          <section className={styles.card}>
-            <h3 className={styles.sectionTitle}>Silent Trade Gaps</h3>
-            <ul className={styles.itemList}>
-              {report.silentGaps.map((gap) => (
-                <li key={gap.trade} className={styles.itemRow}>
-                  <div className={styles.meta}>
-                    <span className={styles.sourcePill}>{gap.trade}</span>
-                    <span>At gate {gap.gate_count}</span>
-                  </div>
-                  <strong>{gap.planned_activity}</strong>
-                </li>
-              ))}
-            </ul>
-          </section>
+            {/* Card 2: Scheduled trades with workers at gate but zero messages/photos (Plumbing A120) */}
+            <section className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h3 className={styles.sectionTitle}>Silent Trade Gaps</h3>
+                <span className={styles.badgeDanger}>{report.silentGaps.length} silent</span>
+              </div>
+              <ul className={styles.itemList}>
+                {report.silentGaps.map((gap) => (
+                  <li key={gap.trade} className={styles.itemRow}>
+                    <div className={styles.rowTop}>
+                      <span className={styles.itemTitle}>{gap.planned_activity}</span>
+                      <span className={styles.badgeDanger}>{gap.gate_count} at gate · 0 updates</span>
+                    </div>
+                    <div className={styles.meta}>
+                      <span className={styles.sourcePill}>{gap.trade}</span>
+                      <span className={styles.sourcePill}>{gap.activity_id}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
 
-          {/* Card 3: Extension E3 schedule comparison showing Planned vs Actual status + evidence IDs */}
+          {/* Card 3: Extension E3 schedule comparison rendered as a clean structured table */}
           <section className={styles.card}>
-            <h3 className={styles.sectionTitle}>Schedule vs Actual</h3>
-            <ul className={styles.itemList}>
-              {report.scheduleComparison.map((row, idx) => (
-                <li className={styles.itemRow} key={idx}>
-                  <div className={styles.meta}>
-                    <span className={styles.sourcePill}>
-                      {row.activity_id}-{row.actualStatus}
-                    </span>
-                    <span className={styles.sourcePill}>{row.trade}</span>
-                    {row.evidence.map((src) => (
-                      <span key={src} className={styles.sourcePill}>
-                        {src}
-                      </span>
-                    ))}
-                  </div>
-                  <strong>{row.planned_activity}</strong>
-                </li>
-              ))}
-            </ul>
+            <div className={styles.cardHeader}>
+              <h3 className={styles.sectionTitle}>Schedule vs Actual</h3>
+              <p className={styles.cardHint}>Planned activities cross-checked against extracted site evidence</p>
+            </div>
+            <div className={styles.tableWrap}>
+              <table className={styles.dataTable}>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Trade</th>
+                    <th>Planned Activity</th>
+                    <th>Actual Status</th>
+                    <th>Evidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.scheduleComparison.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className={styles.monoCell}>{row.activity_id}</td>
+                      <td>{row.trade}</td>
+                      <td>{row.planned_activity}</td>
+                      <td>
+                        <span
+                          className={
+                            row.actualStatus === "Completed"
+                              ? styles.badgeSuccess
+                              : row.actualStatus === "Delayed" || row.actualStatus.includes("No update")
+                              ? styles.badgeDanger
+                              : styles.badgeWarning
+                          }
+                        >
+                          {row.actualStatus}
+                        </span>
+                      </td>
+                      <td>
+                        <div className={styles.meta}>
+                          {row.evidence.length > 0 ? (
+                            row.evidence.map((src) => (
+                              <span key={src} className={styles.sourcePill}>
+                                {src}
+                              </span>
+                            ))
+                          ) : (
+                            <span>—</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           {/* Card 4: Create Planner Notes that flow to Supervisor -> Manager -> Client */}
@@ -173,64 +220,86 @@ const PlannerPage = () => {
 
           {/* Card 5: Interactive Rule Engine vs Fake AI comparison benchmark (T7) */}
           <section className={styles.card}>
-            <h3 className={styles.sectionTitle}>Rule Engine vs Fake AI Comparison</h3>
-            <div className={styles.formRow}>
-              <button
-                type="button"
-                onClick={() => handleRunComparison()}
-                disabled={comparing}
-              >
-                {comparing ? "Running..." : "Run AI Comparison"}
-              </button>
+            <div className={styles.cardHeader}>
+              <div>
+                <h3 className={styles.sectionTitle}>Rule Engine vs Fake AI Comparison</h3>
+                <p className={styles.cardHint}>Benchmarks deterministic extraction against simulated LLM mistakes</p>
+              </div>
+              <div className={styles.formRow}>
+                <button
+                  type="button"
+                  onClick={() => handleRunComparison()}
+                  disabled={comparing}
+                >
+                  {comparing ? "Running..." : "Run AI Comparison"}
+                </button>
+              </div>
             </div>
 
             {/* Only render scoreboard and check details after user clicks Run AI Comparison */}
             {evalResult && llmResult && (
               <div className={styles.stack}>
-                {/* Overall percentage scoreboard */}
-                <p>
-                  <strong>
-                    Rule Engine: {evalResult.ruleScore}/{evalResult.totalChecks} (
-                    {evalResult.rulePercent}%)
-                  </strong>
-                  {" | "}
-                  <strong>
-                    Fake AI: {evalResult.llmScore}/{evalResult.totalChecks} (
-                    {evalResult.llmPercent}%)
-                  </strong>
-                </p>
+                {/* Side-by-side accuracy score cards */}
+                <div className={styles.scoreGrid}>
+                  <div className={styles.scoreBox}>
+                    <span>Rule Engine Accuracy</span>
+                    <span className={styles.badgeSuccess}>
+                      {evalResult.ruleScore}/{evalResult.totalChecks} ({evalResult.rulePercent}%)
+                    </span>
+                  </div>
+                  <div className={styles.scoreBox}>
+                    <span>Fake AI Prototype</span>
+                    <span className={styles.badgeDanger}>
+                      {evalResult.llmScore}/{evalResult.totalChecks} ({evalResult.llmPercent}%)
+                    </span>
+                  </div>
+                </div>
 
                 {/* List specific errors made by Fake AI (blind count, invented unit, skipped Hinglish, etc.) */}
                 <div>
-                  <h4>AI Mistakes Caught</h4>
+                  <h4 className={styles.subHeading}>AI Mistakes Caught</h4>
                   <ul className={styles.itemList}>
                     {llmResult.aiMistakes.map((err, idx) => (
                       <li key={idx} className={styles.itemRow}>
-                        {err}
+                        <span>{err}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Per-check Pass/Fail table comparing Rule Engine against Fake AI */}
+                {/* Per-check Pass/Fail comparison table */}
                 <div>
-                  <h4>Check-by-Check Evaluation</h4>
-                  <ul className={styles.itemList}>
-                    {evalResult.checks.map((c, idx) => (
-                      <li key={idx} className={styles.itemRow}>
-                        <strong>{c.label}</strong>
-                        <div className={styles.meta}>
-                          <span className={styles.sourcePill}>
-                            Rule Engine: {c.rulePassed ? "Pass" : "Fail"}
-                          </span>
-                          <span className={styles.sourcePill}>
-                            Fake AI: {c.llmPassed ? "Pass" : "Fail"}
-                          </span>
-                        </div>
-                        <span>{c.note}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <h4 className={styles.subHeading}>Check-by-Check Evaluation</h4>
+                  <div className={styles.tableWrap}>
+                    <table className={styles.dataTable}>
+                      <thead>
+                        <tr>
+                          <th>Evaluation Check</th>
+                          <th>Rule Engine</th>
+                          <th>Fake AI</th>
+                          <th>Why It Matters</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {evalResult.checks.map((c, idx) => (
+                          <tr key={idx}>
+                            <td><strong>{c.label}</strong></td>
+                            <td>
+                              <span className={c.rulePassed ? styles.badgeSuccess : styles.badgeDanger}>
+                                {c.rulePassed ? "Pass" : "Fail"}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={c.llmPassed ? styles.badgeSuccess : styles.badgeDanger}>
+                                {c.llmPassed ? "Pass" : "Fail"}
+                              </span>
+                            </td>
+                            <td>{c.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}

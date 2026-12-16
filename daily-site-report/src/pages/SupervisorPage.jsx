@@ -117,48 +117,57 @@ const SupervisorPage = () => {
           </li>
         </ul>
 
-        {/* Completed tasks extracted today with linked source IDs (e.g., M001, P101) */}
-        <section className={styles.card}>
-          <h3 className={styles.sectionTitle}>Progress Today</h3>
-          <ul className={styles.itemList}>
-            {report.progress.map((item, idx) => (
-              <li key={idx} className={styles.itemRow}>
-                <strong>{item.text}</strong>
-                <div className={styles.meta}>
-                  <span>{item.sender}</span>
-                  {/* Render each supporting evidence ID as a pill */}
-                  {item.sources.map((src) => (
-                    <span key={src} className={styles.sourcePill}>{src}</span>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Next-day planned activities including translated Hinglish voice notes (E1) */}
-        <section className={styles.card}>
-          <h3 className={styles.sectionTitle}>Planned Tomorrow</h3>
-          <ul className={styles.itemList}>
-            {report.planned.map((item, idx) => (
-              <li key={idx} className={styles.itemRow}>
-                <strong>{item.text}</strong>
-                <div className={styles.meta}>
-                  <span>{item.sender}</span>
-                  {item.sources.map((src) => (
-                    <span key={src} className={styles.sourcePill}>{src}</span>
-                  ))}
-                </div>
-                {/* If translated from Hinglish (T002), show the original transcript below */}
-                {item.verbatim && (
-                  <div className={styles.verbatim}>
-                    Original ({item.language}): &ldquo;{item.verbatim}&rdquo;
+        {/* 2-column logbook row: Completed Progress today alongside Planned Tomorrow */}
+        <div className={styles.twoCol}>
+          {/* Completed tasks extracted today with linked source IDs (e.g., M001, P101) */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <h3 className={styles.sectionTitle}>Progress Today</h3>
+              <span className={styles.badgeSuccess}>{report.progress.length} recorded</span>
+            </div>
+            <ul className={styles.itemList}>
+              {report.progress.map((item, idx) => (
+                <li key={idx} className={styles.itemRow}>
+                  <span className={styles.itemTitle}>{item.text}</span>
+                  <div className={styles.meta}>
+                    <span>{item.sender}</span>
+                    {/* Render each supporting evidence ID as a monospace chip */}
+                    {item.sources.map((src) => (
+                      <span key={src} className={styles.sourcePill}>{src}</span>
+                    ))}
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Next-day planned activities including translated Hinglish voice notes (E1) */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <h3 className={styles.sectionTitle}>Planned Tomorrow</h3>
+              <span className={styles.badgeNeutral}>{report.planned.length} scheduled</span>
+            </div>
+            <ul className={styles.itemList}>
+              {report.planned.map((item, idx) => (
+                <li key={idx} className={styles.itemRow}>
+                  <span className={styles.itemTitle}>{item.text}</span>
+                  <div className={styles.meta}>
+                    <span>{item.sender}</span>
+                    {item.sources.map((src) => (
+                      <span key={src} className={styles.sourcePill}>{src}</span>
+                    ))}
+                  </div>
+                  {/* If translated from Hinglish (T002), show the original transcript below */}
+                  {item.verbatim && (
+                    <div className={styles.verbatim}>
+                      Original ({item.language}): &ldquo;{item.verbatim}&rdquo;
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         {/* Shared Planner Notes card with Supervisor "Approve Note" button */}
         <PlannerNotesCard
@@ -172,7 +181,10 @@ const SupervisorPage = () => {
 
        {/* Form allowing Supervisor to post live site updates for any trade */}
        <section className={styles.card}>
-         <h3 className={styles.sectionTitle}>Add Site Update</h3>
+         <div className={styles.cardHeader}>
+           <h3 className={styles.sectionTitle}>Add Site Update</h3>
+           <p className={styles.cardHint}>Saved live and merged into today&apos;s site messages</p>
+         </div>
          <form className={styles.formRow} onSubmit={handleAddUpdate}>
            <select value={sender} onChange={(e) => setSender(e.target.value)}>
              <option>Concrete supv</option>

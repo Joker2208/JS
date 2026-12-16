@@ -13,10 +13,10 @@ function TinyCone() {
       aria-hidden="true"
     >
       {/* Orange cone body, two white reflective stripes, and darker base */}
-      <path d="M13 4h6l4 21H9L13 4z" fill="#f57c00" />
+      <path d="M13 4h6l4 21H9L13 4z" fill="#c2410c" />
       <path d="M11.8 11h8.4l.7 3.8H11.1l.7-3.8z" fill="#ffffff" />
       <path d="M10.4 18.5h11.2l.7 3.5H9.7l.7-3.5z" fill="#ffffff" />
-      <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#e65100" />
+      <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#9a3412" />
     </svg>
   );
 }

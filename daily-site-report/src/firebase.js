@@ -1,9 +1,5 @@
-// Import initializeApp to connect this frontend to our Firebase project
-import { initializeApp } from "firebase/app";
-// Import initializeAuth and browserSessionPersistence so login survives page refresh (F5)
-// but automatically logs out when the browser tab is closed (D-020)
-import { initializeAuth, browserSessionPersistence } from "firebase/auth";
-// Import getDatabase to read and write data in Firebase Realtime Database
+import { initializeApp, deleteApp } from "firebase/app";
+import { initializeAuth, browserSessionPersistence, createUserWithEmailAndPassword, inMemoryPersistence,signOut } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
 // Read Firebase project keys safely from Vite environment variables (.env or Vercel settings)
@@ -24,3 +20,14 @@ const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app,{persistence : browserSessionPersistence});
 // Create shared Realtime Database instance for reading/writing site data, sign-offs, and reports
 export const db = getDatabase(app);
+export async function createAccountAsAdmin(email, password) {
+  const tempApp = initializeApp(firebaseConfig, "AdminUserCreator-" + Date.now());
+  const tempAuth = initializeAuth(tempApp, {persistence: inMemoryPersistence});
+  try {
+    const cred = await createUserWithEmailAndPassword(tempAuth,email,password);
+    await signOut(tempAuth);
+    return cred.user
+  } finally {
+    await deleteApp(tempApp);
+  }
+} 

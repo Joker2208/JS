@@ -1,22 +1,14 @@
-// Import Firebase Auth listeners and sign-in/sign-out methods
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
-// Import our initialized Firebase auth and database instances
+import { createUserWithEmailAndPassword ,onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, db } from "../firebase";
-// Import React context and state/effect hooks
 import { createContext, useEffect, useState } from "react";
-// Import Realtime Database read helpers to fetch the user's assigned role
-import { get, ref } from "firebase/database";
+import { get, ref, set } from "firebase/database";
 
-// Create AuthContext so any component can call useContext(AuthContext) to read user/role/login/logout
 export const AuthContext = createContext(null);
 
 // Tracks Firebase login state, fetches users/{uid}/role, and provides login/logout helpers
 export function AuthProvider({children}) {
-    // Stores the Firebase user object (or null if signed out)
     const [user, setUser] = useState(null);
-    // True until Firebase finishes checking whether a session exists in browser storage
     const [loading,setLoading] = useState(true);
-    // Stores the user's role string (e.g., "supervisor", "manager", "client") or null
     const [role, setRole] = useState(null);
 
 
@@ -42,33 +34,37 @@ export function AuthProvider({children}) {
             }
         }
             catch {
-                // If reading the role fails (network/permission error), treat role as unassigned
                 setRole(null);
             } 
         } else {
-                // No signed-in user: clear any previous role
                 setRole(null);
             }
-            // Auth and role check are finished, so routes can now render
             setLoading(false);
         });
-        // Clean up the Firebase listener when AuthProvider unmounts
         return () => unsubscribe();
 },[])
 
-    // Helper called by LoginPage to sign in with email and password
     const login = (email,password) => {
         return signInWithEmailAndPassword(auth,email,password)
     }
 
-    // Helper called by PortalLayout / ProtectedRoute to sign the current user out
     const logout = () => {
         return signOut(auth)
     }
+
+    const resetPass = (email) => {
+        return sendPasswordResetEmail(auth,email);
+    }
+
+    const register = async (email,password) => {
+        const cred = await createUserWithEmailAndPassword(auth,email,password);
+        await set(ref(db, "users/" + cred.user.uid),
+        {email: cred.user.email, role: null, createdAt: Date.now()});
+        return cred;
+    }
     return (
-        // Share auth state and helper functions with all child components
         <AuthContext.Provider 
-            value={{user,loading,login,logout,role }}>{children}
+            value={{user,loading,login,logout,role,resetPass, register }}>{children}
         </AuthContext.Provider>
     )
 }

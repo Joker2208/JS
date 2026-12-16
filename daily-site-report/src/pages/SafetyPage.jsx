@@ -86,30 +86,41 @@ const SafetyPage = () => {
             {/* Display verbatim safety hazards once data is ready */}
             {!loading && !error && report &&
                 <section className={styles.card}>
-                    <h3 className={styles.sectionTitle}>Safety Observations (Verbatim)</h3>
+                    <div className={styles.cardHeader}>
+                        <h3 className={styles.sectionTitle}>Safety Observations (Verbatim)</h3>
+                        <p className={styles.cardHint}>Preserved word-for-word internally · PII redacted before client release</p>
+                    </div>
                     <ul className={styles.itemList}>
                         {/* Loop through every safety observation and unverified injury rumour */}
                         {report.safety.map((item) => (
                             <li key={item.id} className={styles.itemRow}>
-                                {/* Metadata row: severity, verification status, sender, and source IDs */}
-                                <div className={styles.meta}>
-                                    <span>{item.severity}</span>
-                                    <span>{item.status}</span>
-                                    <span>{item.sender}</span>
-                                    {item.sources.map((src) => (
-                                        <span key={src} className={styles.sourcePill}>{src}</span>
-                                    ))}
+                                {/* Top row: severity status badge + sender + source chips */}
+                                <div className={styles.rowTop}>
+                                    <div className={styles.meta}>
+                                        <span className={item.status === "unverified" ? styles.badgeDanger : styles.badgeWarning}>
+                                            {item.severity} · {item.status}
+                                        </span>
+                                        <span>{item.sender}</span>
+                                        {item.sources.map((src) => (
+                                            <span key={src} className={styles.sourcePill}>{src}</span>
+                                        ))}
+                                    </div>
+
+                                    {signoffs[item.id] ? (
+                                        <span className={styles.badgeSuccess}>
+                                            Signed off by {signoffs[item.id].acknowledgedBy}
+                                        </span>
+                                    ) : (
+                                        <span className={styles.badgeWarning}>Pending sign-off</span>
+                                    )}
                                 </div>
 
                                 {/* Verbatim quote shown unedited internally so no safety nuance is lost */}
                                 <div className={styles.verbatim}>{item.verbatim}</div>
 
-                                {/* Sign-off status and Acknowledge button (hidden once acknowledged) */}
-                                <div>
-                                    {signoffs[item.id]
-                                        ? "Acknowledged by " + signoffs[item.id].acknowledgedBy
-                                        : "Pending Safety Officer acknowledgement"}
-                                    {!signoffs[item.id] && (
+                                {/* Action button shown only until Safety Officer acknowledges this item */}
+                                {!signoffs[item.id] && (
+                                    <div className={styles.formRow}>
                                         <button
                                             type="button"
                                             onClick={() => handleAcknowledge(item)}
@@ -117,8 +128,8 @@ const SafetyPage = () => {
                                         >
                                             {savingId === item.id ? "Saving..." : "Acknowledge & Sign Off"}
                                         </button>
-                                    )}
-                                </div>
+                                    </div>
+                                )}
                             </li>
                         ))}
                     </ul>

@@ -6,51 +6,36 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: $space-4;
-  background-image: radial-gradient($color-border 1px, transparent 1px);
-  background-size: 20px 20px;
+  padding: $space-6 $space-4;
+  background-color: $color-bg;
 }
 
 .card {
   @include card;
-  position: relative;
-  overflow: hidden;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
+  padding: $space-8 $space-6;
+  border-top: 4px solid $color-primary;
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-  padding-top: $space-6;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: repeating-linear-gradient(
-      -45deg,
-      $color-primary,
-      $color-primary 10px,
-      $color-dark 10px,
-      $color-dark 20px
-    );
-  }
+  gap: $space-5;
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: $space-3;
+  padding-bottom: $space-4;
+  border-bottom: 1px solid $color-border;
 }
 
 .coneBadge {
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border-radius: $radius;
-  background: rgba($color-primary, 0.12);
+  border-radius: $radius-sm;
+  background: $color-primary-soft;
+  border: 1px solid rgba($color-primary, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,48 +43,141 @@
 
 .title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: $color-dark;
 }
 
 .subtitle {
-  margin: 0;
+  margin: 2px 0 0;
   color: $color-text-muted;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  gap: 6px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  color: $color-text;
 
   input {
     width: 100%;
-    padding: $space-2 $space-3;
-    border: 1px solid $color-border;
-    border-radius: $radius;
+    padding: 10px $space-3;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-sm;
     font: inherit;
     font-weight: 400;
+    color: $color-text;
+    background: $color-bg-subtle;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 
     &:focus {
       outline: none;
+      background: $color-surface;
       border-color: $color-primary;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
     }
   }
 }
 
-.error {
+.error,
+.success {
   margin: 0;
+  padding: $space-2 $space-3;
+  border-radius: $radius-sm;
+  font-size: 0.85rem;
+}
+
+.error {
+  background: $color-danger-bg;
+  border: 1px solid $color-danger-border;
   color: $color-danger;
-  font-size: 0.9rem;
+}
+
+.success {
+  background: $color-success-bg;
+  border: 1px solid $color-success-border;
+  color: $color-success;
+}
+
+.modeTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: $color-bg-subtle;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}
+
+.tabBtn,
+.tabActive {
+  border: none;
+  border-radius: 4px;
+  padding: 7px $space-3;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tabBtn {
+  background: transparent;
+  color: $color-text-muted;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.tabActive {
+  background: $color-surface;
+  color: $color-dark;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+}
+
+.textLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: $color-primary-dark;
+  cursor: pointer;
+  align-items: center;
+  
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .submitBtn {
   @include button;
+  padding: 11px $space-4;
+  margin-top: $space-1;
 
   &:disabled {
     opacity: 0.65;
     cursor: not-allowed;
   }
+}
+
+.footnote {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: $color-text-faint;
 }
