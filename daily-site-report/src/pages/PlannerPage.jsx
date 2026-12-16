@@ -1,3 +1,4 @@
+// Import React hooks, Firebase live listener/push helpers, UI components, contexts, and pipeline tools
 import { useContext, useState, useEffect } from "react";
 import { ref, push, onValue } from "firebase/database";
 import { db } from "../firebase";
@@ -13,35 +14,41 @@ import { evaluateExtraction } from "../utils/evaluateExtraction";
 
 // Project Planner portal: shows data audit issues, silent gaps, schedule vs actual (E3), planner notes, and AI benchmark
 const PlannerPage = () => {
+  // Read shared siteData and user identity
   const { data, loading, error } = useContext(DataContext);
   const { user } = useContext(AuthContext);
 
+  // State for Rule Engine vs Mock-LLM benchmark comparison
   const [llmResult, setLlmResult] = useState(null);
   const [evalResult, setEvalResult] = useState(null);
   const [comparing, setComparing] = useState(false);
 
-  // Planner Notes state
+  // Live-synced list of Planner Notes and save spinner state
   const [notes, setNotes] = useState([]);
   const [saving, setSaving] = useState(false);
 
+  // Build deterministic report whenever siteData is ready
   let report = null;
   if (data) {
     report = extractByRules(data);
   }
 
-  // Listen to planner notes live from Firebase
+  // Subscribe to reports/plannerNotes in real time so approval status updates live without manual refresh
   useEffect(() => {
     const notesRef = ref(db, "reports/plannerNotes");
     const unsubscribe = onValue(notesRef, (snapshot) => {
       const value = snapshot.val();
+      // If no notes exist in DB, clear list
       if (!value) {
         setNotes([]);
         return;
       }
+      // Convert Firebase object map into array with IDs and sort newest-first
       const list = Object.entries(value).map(([id, note]) => ({ id, ...note }));
       list.sort((a, b) => b.createdAt - a.createdAt);
       setNotes(list);
     });
+    // Detach Firebase listener when PlannerPage unmounts
     return () => unsubscribe();
   }, []);
 
@@ -50,6 +57,7 @@ const PlannerPage = () => {
     setSaving(true);
     try {
       const createdAt = Date.now();
+      // Write new note with both approval gates initially set to false (D-019)
       await push(ref(db, "reports/plannerNotes"), {
         text,
         author: user.email,
@@ -59,6 +67,7 @@ const PlannerPage = () => {
         managerApproved: false,
         managerBy: null,
       });
+      // Record note creation in immutable auditLog
       await push(ref(db, "auditLog"), {
         action: "planner_note_added",
         actor: user.email,
@@ -68,6 +77,7 @@ const PlannerPage = () => {
       });
       return true;
     } catch {
+      // Return false so PlannerNotesCard preserves input text on failure
       return false;
     } finally {
       setSaving(false);
@@ -78,12 +88,13 @@ const PlannerPage = () => {
   async function handleRunComparison() {
     setComparing(true);
     try {
+      // Wait for simulated LLM pass (~450ms) and score both pipelines across 9 checks
       const extract = await extractByMockLlm(data);
       const evaluate = evaluateExtraction(report, extract);
       setLlmResult(extract);
       setEvalResult(evaluate);
     } catch {
-      //
+      // Keep previous comparison state if error occurs
     } finally {
       setComparing(false);
     }
@@ -91,10 +102,14 @@ const PlannerPage = () => {
 
   return (
     <PortalLayout title="Project Planner">
+      {/* Show loading animation while DataContext fetches siteData */}
       {loading && <LoadingCones />}
+      {/* Show error message if Firebase read failed */}
       {error && <p>{error}</p>}
+      {/* Render all Planner sections once report is ready */}
       {!loading && !error && report && (
         <div className={styles.stack}>
+          {/* Card 1: Duplicate messages (M005) and quarantined photos (P102, P103) */}
           <section className={styles.card}>
             <h3 className={styles.sectionTitle}>Data Quality Issues</h3>
             <ul className={styles.itemList}>
@@ -110,6 +125,7 @@ const PlannerPage = () => {
             </ul>
           </section>
 
+          {/* Card 2: Scheduled trades with workers at gate but zero messages/photos (Plumbing A120) */}
           <section className={styles.card}>
             <h3 className={styles.sectionTitle}>Silent Trade Gaps</h3>
             <ul className={styles.itemList}>
@@ -125,6 +141,7 @@ const PlannerPage = () => {
             </ul>
           </section>
 
+          {/* Card 3: Extension E3 schedule comparison showing Planned vs Actual status + evidence IDs */}
           <section className={styles.card}>
             <h3 className={styles.sectionTitle}>Schedule vs Actual</h3>
             <ul className={styles.itemList}>
@@ -147,12 +164,14 @@ const PlannerPage = () => {
             </ul>
           </section>
 
+          {/* Card 4: Create Planner Notes that flow to Supervisor -> Manager -> Client */}
           <PlannerNotesCard
             notes={notes}
             onAddNote={handleAddNote}
             saving={saving}
           />
 
+          {/* Card 5: Interactive Rule Engine vs Fake AI comparison benchmark (T7) */}
           <section className={styles.card}>
             <h3 className={styles.sectionTitle}>Rule Engine vs Fake AI Comparison</h3>
             <div className={styles.formRow}>
@@ -165,8 +184,10 @@ const PlannerPage = () => {
               </button>
             </div>
 
+            {/* Only render scoreboard and check details after user clicks Run AI Comparison */}
             {evalResult && llmResult && (
               <div className={styles.stack}>
+                {/* Overall percentage scoreboard */}
                 <p>
                   <strong>
                     Rule Engine: {evalResult.ruleScore}/{evalResult.totalChecks} (
@@ -179,6 +200,7 @@ const PlannerPage = () => {
                   </strong>
                 </p>
 
+                {/* List specific errors made by Fake AI (blind count, invented unit, skipped Hinglish, etc.) */}
                 <div>
                   <h4>AI Mistakes Caught</h4>
                   <ul className={styles.itemList}>
@@ -190,6 +212,7 @@ const PlannerPage = () => {
                   </ul>
                 </div>
 
+                {/* Per-check Pass/Fail table comparing Rule Engine against Fake AI */}
                 <div>
                   <h4>Check-by-Check Evaluation</h4>
                   <ul className={styles.itemList}>

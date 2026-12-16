@@ -1,3 +1,4 @@
+// Import React hooks, Firebase write helpers, shared UI components, contexts, and rule extractor
 import { useContext, useState } from "react"
 import { push, ref, update } from "firebase/database"
 import { db } from "../firebase"
@@ -11,13 +12,18 @@ import styles from "../styles/portal.module.scss"
 
 // Site Supervisor portal: views daily progress/planned items, posts live updates, and approves planner notes
 const SupervisorPage = () => {
+    // Pull merged Firebase siteData, loading/error flags, refresh trigger, and plannerNotes
     const { data, loading, error, refreshData, plannerNotes } = useContext(DataContext);
+    // Read current signed-in Supervisor's email for audit logging
     const { user } = useContext(AuthContext);
+    // Form state for posting a new live field message
     const [sender, setSender] = useState("Plumbing supv");
     const [text, setText] = useState("");
     const [saving, setSaving] = useState(false);
+    // Tracks which planner note ID is currently waiting on an approval write
     const [approvingNoteId, setApprovingNoteId] = useState(null);
 
+    // Run deterministic rule extraction whenever siteData is available
     let report = null
     if(data){
       report = extractByRules(data)
@@ -28,12 +34,14 @@ const SupervisorPage = () => {
       e.preventDefault();
       setSaving(true);
       try {
+        // Append new field update with unique LIVE-* ID so DataContext merges it into messages
         await push(ref(db, "reports/liveUpdates"), {
           msg_id: "LIVE-" + Date.now(),
           date: "2026-12-09",
           sender,
           text,
         });
+        // Reset message box and trigger DataContext re-fetch so progress/gaps update live
         setText("");
         refreshData();
       } finally {
@@ -43,13 +51,16 @@ const SupervisorPage = () => {
 
     // Marks a planner note as supervisor-approved and records the action in auditLog (D-019)
     async function handleApproveNote(note) {
+      // Guard: skip if note object has no Firebase key
       if (!note?.id) return;
       setApprovingNoteId(note.id);
       try {
+        // Step 1 approval: unlock Manager review on this planner note
         await update(ref(db, `reports/plannerNotes/${note.id}`), {
           supervisorApproved: true,
           supervisorBy: user.email,
         });
+        // Write append-only audit trail entry for accountability
         await push(ref(db, "auditLog"), {
           action: "planner_note_supervisor_approved",
           actor: user.email,
@@ -58,6 +69,7 @@ const SupervisorPage = () => {
           note: note.text,
           timestamp: new Date().toISOString(),
         });
+        // Reload DataContext so UI reflects the approved badge immediately
         refreshData();
       } finally {
         setApprovingNoteId(null);
@@ -66,14 +78,18 @@ const SupervisorPage = () => {
 
   return (
     <PortalLayout title="Site Supervisor">
+       {/* Show animated cones while siteData loads */}
        {loading && 
        <LoadingCones /> }
 
+       {/* Show Firebase fetch error if something went wrong */}
        {error &&
        <p>{error}</p>}
 
+       {/* Render Supervisor cards once data is loaded and rule report is ready */}
        {!loading && !error && report &&
        <div className={styles.stack}>
+        {/* Top summary counters across all 6 loaded CSV datasets */}
         <ul className={styles.statsGrid}>
           <li className={styles.statCard}>
             <span className={styles.statLabel}>Messages</span>
@@ -101,6 +117,7 @@ const SupervisorPage = () => {
           </li>
         </ul>
 
+        {/* Completed tasks extracted today with linked source IDs (e.g., M001, P101) */}
         <section className={styles.card}>
           <h3 className={styles.sectionTitle}>Progress Today</h3>
           <ul className={styles.itemList}>
@@ -109,6 +126,7 @@ const SupervisorPage = () => {
                 <strong>{item.text}</strong>
                 <div className={styles.meta}>
                   <span>{item.sender}</span>
+                  {/* Render each supporting evidence ID as a pill */}
                   {item.sources.map((src) => (
                     <span key={src} className={styles.sourcePill}>{src}</span>
                   ))}
@@ -118,6 +136,7 @@ const SupervisorPage = () => {
           </ul>
         </section>
 
+        {/* Next-day planned activities including translated Hinglish voice notes (E1) */}
         <section className={styles.card}>
           <h3 className={styles.sectionTitle}>Planned Tomorrow</h3>
           <ul className={styles.itemList}>
@@ -130,6 +149,7 @@ const SupervisorPage = () => {
                     <span key={src} className={styles.sourcePill}>{src}</span>
                   ))}
                 </div>
+                {/* If translated from Hinglish (T002), show the original transcript below */}
                 {item.verbatim && (
                   <div className={styles.verbatim}>
                     Original ({item.language}): &ldquo;{item.verbatim}&rdquo;
@@ -140,6 +160,7 @@ const SupervisorPage = () => {
           </ul>
         </section>
 
+        {/* Shared Planner Notes card with Supervisor "Approve Note" button */}
         <PlannerNotesCard
           notes={plannerNotes}
           actionRole="supervisor"
@@ -149,6 +170,7 @@ const SupervisorPage = () => {
        </div>
        }
 
+       {/* Form allowing Supervisor to post live site updates for any trade */}
        <section className={styles.card}>
          <h3 className={styles.sectionTitle}>Add Site Update</h3>
          <form className={styles.formRow} onSubmit={handleAddUpdate}>

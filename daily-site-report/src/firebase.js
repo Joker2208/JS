@@ -1,8 +1,12 @@
+// Import initializeApp to connect this frontend to our Firebase project
 import { initializeApp } from "firebase/app";
+// Import initializeAuth and browserSessionPersistence so login survives page refresh (F5)
+// but automatically logs out when the browser tab is closed (D-020)
 import { initializeAuth, browserSessionPersistence } from "firebase/auth";
+// Import getDatabase to read and write data in Firebase Realtime Database
 import { getDatabase } from "firebase/database";
 
-// Read Firebase configuration from Vite environment variables (.env)
+// Read Firebase project keys safely from Vite environment variables (.env or Vercel settings)
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -13,8 +17,10 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+// Create the main Firebase app instance using the config above
 const app = initializeApp(firebaseConfig);
 
-// Shared Firebase Authentication and Realtime Database instances used across the app
+// Create shared auth instance configured with tab-only session storage (auto-logout on tab close)
 export const auth = initializeAuth(app,{persistence : browserSessionPersistence});
+// Create shared Realtime Database instance for reading/writing site data, sign-offs, and reports
 export const db = getDatabase(app);

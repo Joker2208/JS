@@ -1,3 +1,4 @@
+// Import useState to control the new-note input field
 import { useState } from "react";
 import styles from "../styles/portal.module.scss";
 
@@ -11,15 +12,20 @@ const PlannerNotesCard = ({
   approvingId = null,
   showApprovalStatus = true,
 }) => {
+  // Controlled text state for the "Add Note" input shown on PlannerPage
   const [noteText, setNoteText] = useState("");
 
   // Validates non-empty note text, delegates save to parent, and clears input on success
   async function handleSubmit(e) {
+    // Stop browser page reload on form submit
     e.preventDefault();
     const clean = noteText.trim();
+    // Guard: ignore blank notes or pages where adding notes is disabled
     if (!clean || !onAddNote) return;
 
+    // Ask parent (PlannerPage) to write the note to Firebase
     const ok = await onAddNote(clean);
+    // Clear the input field unless parent explicitly returned false on failure
     if (ok !== false) {
       setNoteText("");
     }
@@ -29,6 +35,7 @@ const PlannerNotesCard = ({
     <section className={styles.card}>
       <h3 className={styles.sectionTitle}>Planner Notes</h3>
 
+      {/* Only show the create-note form on PlannerPage (where onAddNote prop is passed) */}
       {onAddNote && (
         <form className={styles.formRow} onSubmit={handleSubmit}>
           <input
@@ -44,21 +51,28 @@ const PlannerNotesCard = ({
         </form>
       )}
 
+      {/* Show empty state if there are no notes, otherwise render the note list */}
       {notes.length === 0 ? (
         <p>No planner notes yet.</p>
       ) : (
         <ul className={styles.itemList}>
+          {/* Loop over each planner note and determine which approval badges/buttons apply */}
           {notes.map((item, idx) => {
+            // Check whether Supervisor and Manager have already approved this note
             const supApproved = Boolean(item.supervisorApproved);
             const mgrApproved = Boolean(item.managerApproved);
+            // Supervisor only gets "Approve Note" button while supervisorApproved is still false
             const canSupervisorApprove =
               actionRole === "supervisor" && !supApproved && onApproveNote;
+            // Manager sees "Approve for Client" button while managerApproved is false (enabled after Supervisor)
             const canManagerApprove =
               actionRole === "manager" && !mgrApproved && onApproveNote;
 
             return (
               <li key={item.id || idx} className={styles.itemRow}>
+                {/* Note message body */}
                 <strong>{item.text}</strong>
+                {/* Author and creation timestamp pills */}
                 <div className={styles.meta}>
                   <span className={styles.sourcePill}>Planner</span>
                   {item.author && <span>{item.author}</span>}
@@ -67,6 +81,7 @@ const PlannerNotesCard = ({
                   )}
                 </div>
 
+                {/* Internal roles see Supervisor & Manager approval badges; Client hides this noise */}
                 {showApprovalStatus && (
                   <div className={styles.meta}>
                     <span className={styles.sourcePill}>
@@ -84,6 +99,7 @@ const PlannerNotesCard = ({
                   </div>
                 )}
 
+                {/* Step 1 approval button rendered on SupervisorPage */}
                 {canSupervisorApprove && (
                   <div className={styles.formRow}>
                     <button
@@ -98,6 +114,7 @@ const PlannerNotesCard = ({
                   </div>
                 )}
 
+                {/* Step 2 final-release button rendered on ManagerPage (locked until Supervisor approves) */}
                 {canManagerApprove && (
                   <div className={styles.formRow}>
                     <button

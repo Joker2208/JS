@@ -1,3 +1,4 @@
+// Import React hooks, Firebase database helpers, UI layout/loader, contexts, and rule extractor
 import { useContext, useEffect, useState } from "react"
 import { get, ref,  set, push } from "firebase/database"
 import { db } from "../firebase"
@@ -10,15 +11,20 @@ import { AuthContext } from "../context/AuthContext"
 
 // Safety Officer portal: displays verbatim safety hazards and records mandatory sign-offs
 const SafetyPage = () => {
+    // Read shared internal data, loading state, error state, and logged-in Safety Officer user
     const { data, loading, error } = useContext(DataContext);
     const { user } = useContext(AuthContext);
+    // Extract safety items from siteData using deterministic rules
     let report = null;
     if (data) {
         report = extractByRules(data)
     }
 
+    // Map of { itemId: signoffEntry } loaded from reports/safetySignoffs
     const [signoffs, setSignoffs] = useState({});
+    // Tracks which safety item is currently being saved to Firebase
     const [savingId, setSavingId] = useState(null);
+    // Load existing Safety Officer acknowledgements once when page opens
     useEffect(() => {
         async function safetySignoff() {
             try {
@@ -28,7 +34,7 @@ const SafetyPage = () => {
                     setSignoffs(snap.val());
                 }
             } catch {
-                // empty if read fails
+                // Keep empty signoffs map if initial read fails
             }
         }
         safetySignoff()
@@ -38,6 +44,7 @@ const SafetyPage = () => {
     async function handleAcknowledge(item) {
         setSavingId(item.id);
 
+        // Record who signed off, when, and for which safety item ID
         const entry = {
             acknowledgedBy: user.email,
             acknowledgedAt: new Date().toISOString(),
@@ -45,8 +52,10 @@ const SafetyPage = () => {
         };
 
         try {
+            // Save sign-off under reports/safetySignoffs/{itemId} (Manager checks this before issuing report)
             await set(ref(db, "reports/safetySignoffs/" + item.id), entry);
 
+            // Append immutable log entry to auditLog
             await push(ref(db, "auditLog"), {
                 action: "safety_acknowledged",
                 actor: user.email,
@@ -55,9 +64,10 @@ const SafetyPage = () => {
                 timestamp: entry.acknowledgedAt,
             });
 
+            // Update local React state immediately so the button flips to "Acknowledged by..."
             setSignoffs((current) => ({ ...current, [item.id]: entry }));
         } catch {
-            // empty if acknowledgement fails
+            // Leave item pending if write fails
         } finally {
             setSavingId(null);
         }
@@ -65,18 +75,23 @@ const SafetyPage = () => {
 
     return (
         <PortalLayout title="Safety Officer">
+            {/* Show loading indicator while DataContext fetches siteData */}
             {loading &&
                 <LoadingCones />}
 
+            {/* Show error message if fetch failed */}
             {error &&
                 <p>{error}</p>}
 
+            {/* Display verbatim safety hazards once data is ready */}
             {!loading && !error && report &&
                 <section className={styles.card}>
                     <h3 className={styles.sectionTitle}>Safety Observations (Verbatim)</h3>
                     <ul className={styles.itemList}>
+                        {/* Loop through every safety observation and unverified injury rumour */}
                         {report.safety.map((item) => (
                             <li key={item.id} className={styles.itemRow}>
+                                {/* Metadata row: severity, verification status, sender, and source IDs */}
                                 <div className={styles.meta}>
                                     <span>{item.severity}</span>
                                     <span>{item.status}</span>
@@ -86,8 +101,10 @@ const SafetyPage = () => {
                                     ))}
                                 </div>
 
+                                {/* Verbatim quote shown unedited internally so no safety nuance is lost */}
                                 <div className={styles.verbatim}>{item.verbatim}</div>
 
+                                {/* Sign-off status and Acknowledge button (hidden once acknowledged) */}
                                 <div>
                                     {signoffs[item.id]
                                         ? "Acknowledged by " + signoffs[item.id].acknowledgedBy
