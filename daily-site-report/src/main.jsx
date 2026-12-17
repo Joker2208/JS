@@ -13,6 +13,7 @@ import { DataProvider } from './context/DataContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 // Import ThemeProvider to manage light/dark mode preference across the app
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import {SiteProvider} from './context/SiteContext.jsx'
 
 // Mount the app into <div id="root"> in index.html
 createRoot(document.getElementById('root')).render(
@@ -20,10 +21,12 @@ createRoot(document.getElementById('root')).render(
     <ThemeProvider>
       {/* AuthProvider runs first so DataProvider can read the logged-in user and role */}
       <AuthProvider>
+        <SiteProvider>
         <DataProvider>
           {/* App renders the router and role-protected portal pages */}
           <App />
         </DataProvider>
+        </SiteProvider>
       </AuthProvider>
     </ThemeProvider>
   </StrictMode>,

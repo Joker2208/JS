@@ -93,6 +93,27 @@
   }
 }
 
+.siteSelect {
+  background: $color-bg-subtle;
+  color: $color-text;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-sm;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  max-width: 190px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+
+  &:hover,
+  &:focus {
+    background: $color-bg;
+    border-color: $color-primary;
+    outline: none;
+  }
+}
+
 .main {
   width: 100%;
   max-width: 1120px;

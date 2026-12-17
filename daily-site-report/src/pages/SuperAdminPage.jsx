@@ -6,11 +6,13 @@ import LoadingCones from "../components/LoadingCones"
 import PasswordInput from "../components/PasswordInput"
 import ConfirmModal from "../components/ConfirmModal"
 import { AuthContext } from "../context/AuthContext"
+import { SiteContext } from "../context/siteContext"
 import styles from "../styles/portal.module.scss"
 
 const ROLES =["supervisor","safety","client","planner","manager","superadmin"];
 
 const SuperAdminPage = () => {
+    const { allSites } = useContext(SiteContext);
     const {user} = useContext(AuthContext);
     const [userList, setUserList] = useState([]);
     const [draftRoles, setDraftRoles] = useState({})
@@ -24,6 +26,9 @@ const SuperAdminPage = () => {
     const [creating, setCreating] = useState(false);
     // Holds pending { type: "suspend" | "reactivate" | "delete", uid, email } awaiting warning confirmation
     const [pendingAction, setPendingAction] = useState(null);
+    const [siteName, setSiteName] = useState("");
+    const [siteLocation, setSiteLocation] = useState("");
+    const [creatingSite, setCreatingSite] = useState(false);
     const [actionBusy, setActionBusy] = useState(false);
 
     useEffect(() => {
@@ -235,6 +240,42 @@ const SuperAdminPage = () => {
         } finally {
             setActionBusy(false);
         }
+    }
+
+    async function handleCreateSite(e) {
+      e.preventDefault();
+      const cleanName = siteName.trim();
+      if (!cleanName) return;
+      setCreatingSite(true);
+      setError("");
+      setStatusMsg("");
+      try {
+        await push(ref(db, "sites"), {
+          name: cleanName,
+          location: siteLocation.trim(),
+          createdAt: Date.now(),
+          createdBy: user.email,
+        });
+        setSiteName("");
+        setSiteLocation("");
+        setStatusMsg(`Created site "${cleanName}".`);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setCreatingSite(false);
+      }
+    }
+
+    async function handleToggleUserSite(targetUid, targetEmail, siteId, currentlyAssigned) {
+      setError("");
+      try {
+        await update(ref(db, `users/${targetUid}/assignedSites`), {
+          [siteId]: currentlyAssigned ? null : true,
+        });
+        setStatusMsg(`Updated site access for ${targetEmail || targetUid}.`);
+      } catch (err) {
+        setError(err.message);
+      }
     }
 
   return (
