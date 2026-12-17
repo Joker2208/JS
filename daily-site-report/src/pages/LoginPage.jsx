@@ -4,6 +4,8 @@ import { AuthContext } from "../context/AuthContext";
 import styles from "./LoginPage.module.scss"
 import PasswordInput from "../components/PasswordInput";
 import modalStyles from "../components/Modal.module.scss"
+import SiteLogo from "../components/SiteLogo";
+import ThemeToggle from "../components/ThemeToggle";
 
 // Email/password sign-in page using Firebase AuthContext
 const LoginPage = () => {
@@ -52,18 +54,12 @@ const LoginPage = () => {
   }
   return (
     <div className={styles.page}>
+      <ThemeToggle floating />
       {/* Centered sign-in card with construction orange top accent */}
       <form onSubmit={(e) => handleSubmit(e)} className={styles.card}>
-        {/* Branding row with traffic cone icon and project title */}
+        {/* Branding row with steel banner logo and project title */}
         <div className={styles.header}>
-          <div className={styles.coneBadge} aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-              <path d="M13 4h6l4 21H9L13 4z" fill="#c2410c" />
-              <path d="M11.8 11h8.4l.7 3.8H11.1l.7-3.8z" fill="#ffffff" />
-              <path d="M10.4 18.5h11.2l.7 3.5H9.7l.7-3.5z" fill="#ffffff" />
-              <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#9a3412" />
-            </svg>
-          </div>
+          <SiteLogo size={54} />
           <div>
             <h1 className={styles.title}>Daily Site Report</h1>
             <p className={styles.subtitle}>

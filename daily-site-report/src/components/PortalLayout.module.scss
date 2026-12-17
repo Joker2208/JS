@@ -61,12 +61,13 @@
 .userEmail {
   font-size: 0.85rem;
   color: $color-text-muted;
+  overflow-wrap: anywhere;
 }
 
 .roleBadge {
   background: $color-primary-soft;
-  color: $color-primary-dark;
-  border: 1px solid rgba($color-primary, 0.25);
+  color: $color-link;
+  border: 1px solid $color-primary-border-soft;
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 0.76rem;

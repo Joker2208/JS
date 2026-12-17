@@ -282,6 +282,7 @@
 
   @include from-tablet {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
   }
 
@@ -292,6 +293,7 @@
     border-radius: $radius-sm;
     font: inherit;
     font-size: 0.9rem;
+    min-width: 0;
     background: $color-bg-subtle;
     color: $color-text;
     transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
@@ -300,16 +302,17 @@
       outline: none;
       background: $color-surface;
       border-color: $color-primary;
-      box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+      box-shadow: 0 0 0 3px $color-primary-ring;
     }
   }
 
   input {
-    flex: 1;
+    flex: 1 1 180px;
   }
 
   button {
     @include button;
+    white-space: nowrap;
 
     &:disabled {
       opacity: 0.6;

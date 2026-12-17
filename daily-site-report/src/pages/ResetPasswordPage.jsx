@@ -4,6 +4,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { confirmPasswordReset, verifyPasswordResetCode } from "firebase/auth";
 import { auth } from "../firebase";
 import PasswordInput from "../components/PasswordInput";
+import SiteLogo from "../components/SiteLogo";
+import ThemeToggle from "../components/ThemeToggle";
 import styles from "./LoginPage.module.scss";
 
 // Custom Password Reset page opened from the reset-email button (/reset-password?oobCode=...)
@@ -76,16 +78,10 @@ const ResetPasswordPage = () => {
 
   return (
     <div className={styles.page}>
+      <ThemeToggle floating />
       <div className={styles.card}>
         <div className={styles.header}>
-          <div className={styles.coneBadge} aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-              <path d="M13 4h6l4 21H9L13 4z" fill="#c2410c" />
-              <path d="M11.8 11h8.4l.7 3.8H11.1l.7-3.8z" fill="#ffffff" />
-              <path d="M10.4 18.5h11.2l.7 3.5H9.7l.7-3.5z" fill="#ffffff" />
-              <rect x="5" y="25" width="22" height="3.5" rx="1.5" fill="#9a3412" />
-            </svg>
-          </div>
+          <SiteLogo size={54} />
           <div>
             <h1 className={styles.title}>Reset Password</h1>
             <p className={styles.subtitle}>
