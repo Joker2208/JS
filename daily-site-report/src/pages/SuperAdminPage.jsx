@@ -47,6 +47,31 @@ const SuperAdminPage = () => {
       return () => unsubscribe();
     }, []);
 
+    // Sends an account lifecycle notification email via /api/notify-role and returns a status suffix
+    async function sendAccountNotice({ email: targetEmail, role: assignedRole, type = "role" }) {
+      if (!targetEmail || (type === "role" && !assignedRole)) {
+        return ".";
+      }
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch("/api/notify-role", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ email: targetEmail, role: assignedRole, type }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return ` — email failed: ${payload.error || "Email failed"}.`;
+        }
+        return " — notification email sent.";
+      } catch (err) {
+        return ` — email failed: ${err.message}.`;
+      }
+    }
+
     async function handleAssignRole(targetUid, targetEmail) {
         const nextRole = draftRoles[targetUid] || "";
         if(targetUid === user.uid && nextRole !== "superadmin"){
@@ -58,16 +83,26 @@ const SuperAdminPage = () => {
         setStatusMsg("");
 
         try {
-            await update(ref (db,"users/" + targetUid), {role: nextRole || null});
-            await push(ref(db,"auditLog"), {
-                action: "user_role_updated", 
-                actor: user.email, 
-                role: "superadmin",
-                itemId: targetUid,
-                note: `${targetEmail || targetUid} -> ${nextRole || "unassigned"}`,
-                timestamp: new Date().toISOString()
-            });
-            setStatusMsg(`Updated ${targetEmail || targetUid} to ${nextRole || "unassigned"}.`);
+            await Promise.all([
+                update(ref(db, "users/" + targetUid), { role: nextRole || null }),
+                push(ref(db, "auditLog"), {
+                    action: "user_role_updated",
+                    actor: user.email,
+                    role: "superadmin",
+                    itemId: targetUid,
+                    note: `${targetEmail || targetUid} -> ${nextRole || "unassigned"}`,
+                    timestamp: new Date().toISOString(),
+                }),
+            ]);
+            const baseMsg = `Updated ${targetEmail || targetUid} to ${nextRole || "unassigned"}`;
+            if (targetEmail && nextRole) {
+                setStatusMsg(`${baseMsg} — sending notification email...`);
+                sendAccountNotice({ email: targetEmail, role: nextRole, type: "role" }).then((mailSuffix) => {
+                    setStatusMsg(`${baseMsg}${mailSuffix}`);
+                });
+            } else {
+                setStatusMsg(`${baseMsg}.`);
+            }
         } catch (err) {
             setError(err.message);
         } finally {
@@ -83,24 +118,33 @@ const SuperAdminPage = () => {
 
         try {
             const created =  await createAccountAsAdmin(newEmail.trim(), newPass);
-            await set(ref(db,"users/" + created.uid),
-            {
-                email: created.email,
-                role: newRole || null,
-                createdAt: Date.now(),
-                createdBy: user.email
-            })
-            await push(ref(db, "auditLog"), 
-            { 
-                action: "user_created", 
-                actor: user.email, 
-                role: "superadmin", 
-                itemId: created.uid, 
-                note:`${created.email} (${newRole || "unassigned"})`, 
-                timestamp: new Date().toISOString() });
-                setNewEmail("");
-                setNewPass("");
-                setStatusMsg(`Created ${created.email} (${newRole || "unassigned"}).`);
+            await Promise.all([
+                set(ref(db, "users/" + created.uid), {
+                    email: created.email,
+                    role: newRole || null,
+                    createdAt: Date.now(),
+                    createdBy: user.email,
+                }),
+                push(ref(db, "auditLog"), {
+                    action: "user_created",
+                    actor: user.email,
+                    role: "superadmin",
+                    itemId: created.uid,
+                    note: `${created.email} (${newRole || "unassigned"})`,
+                    timestamp: new Date().toISOString(),
+                }),
+            ]);
+            const baseMsg = `Created ${created.email} (${newRole || "unassigned"})`;
+            setNewEmail("");
+            setNewPass("");
+            if (created.email && newRole) {
+                setStatusMsg(`${baseMsg} — sending notification email...`);
+                sendAccountNotice({ email: created.email, role: newRole, type: "role" }).then((mailSuffix) => {
+                    setStatusMsg(`${baseMsg}${mailSuffix}`);
+                });
+            } else {
+                setStatusMsg(`${baseMsg}.`);
+            }
         } catch (err) {
             setError(err.message);
         } finally {
@@ -125,22 +169,34 @@ const SuperAdminPage = () => {
         try {
             if (type === "suspend" || type === "reactivate") {
                 const nextSuspended = type === "suspend";
-                await update(ref(db, "users/" + uid), { suspended: nextSuspended });
-                await push(ref(db, "auditLog"), {
-                    action: nextSuspended ? "user_suspended" : "user_reactivated",
-                    actor: user.email,
-                    role: "superadmin",
-                    itemId: uid,
-                    note: `${email || uid}`,
-                    timestamp: new Date().toISOString(),
-                });
-                setStatusMsg(
-                    nextSuspended
-                        ? `Suspended ${email || uid}. They can no longer sign in.`
-                        : `Reactivated ${email || uid}.`
-                );
+                await Promise.all([
+                    update(ref(db, "users/" + uid), { suspended: nextSuspended }),
+                    push(ref(db, "auditLog"), {
+                        action: nextSuspended ? "user_suspended" : "user_reactivated",
+                        actor: user.email,
+                        role: "superadmin",
+                        itemId: uid,
+                        note: `${email || uid}`,
+                        timestamp: new Date().toISOString(),
+                    }),
+                ]);
+                const baseMsg = nextSuspended
+                    ? `Suspended ${email || uid}. They can no longer sign in`
+                    : `Reactivated ${email || uid}`;
+                setPendingAction(null);
+                if (email) {
+                    setStatusMsg(`${baseMsg} — sending notification email...`);
+                    sendAccountNotice({
+                        email,
+                        type: nextSuspended ? "suspended" : "reactivated",
+                    }).then((mailSuffix) => {
+                        setStatusMsg(`${baseMsg}${mailSuffix}`);
+                    });
+                } else {
+                    setStatusMsg(`${baseMsg}.`);
+                }
             } else if (type === "delete") {
-                // Verify via Firebase ID token so /api/delete-user deletes both Auth and DB user records
+                // Delete Auth and DB records first (skip inline SMTP wait), then send email in the background
                 const token = await user.getIdToken();
                 const res = await fetch("/api/delete-user", {
                     method: "POST",
@@ -148,23 +204,31 @@ const SuperAdminPage = () => {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
                     },
-                    body: JSON.stringify({ uid }),
+                    body: JSON.stringify({ uid, email, sendEmail: false }),
                 });
                 const payload = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     throw new Error(payload.error || "Failed to delete user account.");
                 }
-                await push(ref(db, "auditLog"), {
+                setPendingAction(null);
+                const baseMsg = `Deleted ${email || uid}`;
+                push(ref(db, "auditLog"), {
                     action: "user_deleted",
                     actor: user.email,
                     role: "superadmin",
                     itemId: uid,
                     note: `${email || uid}`,
                     timestamp: new Date().toISOString(),
-                });
-                setStatusMsg(`Deleted ${email || uid}.`);
+                }).catch(() => {});
+                if (email) {
+                    setStatusMsg(`${baseMsg} — sending notification email...`);
+                    sendAccountNotice({ email, type: "deleted" }).then((mailSuffix) => {
+                        setStatusMsg(`${baseMsg}${mailSuffix}`);
+                    });
+                } else {
+                    setStatusMsg(`${baseMsg}.`);
+                }
             }
-            setPendingAction(null);
         } catch (err) {
             setError(err.message);
             setPendingAction(null);
