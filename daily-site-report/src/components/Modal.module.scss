@@ -85,6 +85,26 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: $color-text;
+
+  input {
+    width: 100%;
+    padding: 11px $space-3;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-sm;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: $color-text;
+    background: $color-bg-subtle;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+
+    &:focus {
+      outline: none;
+      background: $color-surface;
+      border-color: $color-primary;
+      box-shadow: 0 0 0 3px $color-primary-ring;
+    }
+  }
 }
 
 .actions {

@@ -1,8 +1,9 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { SiteContext } from "../context/siteContext";
 import { AuthContext } from "../context/AuthContext";
 import styles from "./PortalLayout.module.scss";
 import ChangePasswordModal from "./ChangePasswordModal";
+import ProfileModal from "./ProfileModal";
 import SiteLogo from "./SiteLogo";
 import ThemeToggle from "./ThemeToggle";
 
@@ -10,9 +11,32 @@ import ThemeToggle from "./ThemeToggle";
 const PortalLayout = ({ title, children }) => {
 
   const [showPassModal, setShowPassModal] = useState(false);
-  // Read logged-in user, assigned role string, and logout handler from AuthContext
-  const { user, role, logout } = useContext(AuthContext);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [siteMenuOpen, setSiteMenuOpen] = useState(false);
+  const sitePickerRef = useRef(null);
+  // Read logged-in user, profile name/avatar, assigned role, and logout handler from AuthContext
+  const { user, role, displayName, photoUrl, logout } = useContext(AuthContext);
   const {accessibleSites, activeSite, activeSiteId, setActiveSiteId} = useContext(SiteContext);
+  const shownName = displayName || user?.email;
+  const avatarInitial = (shownName || "U")[0].toUpperCase();
+
+  useEffect(() => {
+    if (!siteMenuOpen) return;
+    function handleOutside(e) {
+      if (sitePickerRef.current && !sitePickerRef.current.contains(e.target)) {
+        setSiteMenuOpen(false);
+      }
+    }
+    function handleEsc(e) {
+      if (e.key === "Escape") setSiteMenuOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [siteMenuOpen]);
   return (
     <div className={styles.shell}>
       {/* Sticky dark-slate header with orange bottom border (hidden when printing Client PDF) */}
@@ -34,20 +58,92 @@ const PortalLayout = ({ title, children }) => {
           {/* Right side: user identity, role pill, theme toggle, Password, and Sign Out */}
           <div className={styles.userBar}>
             {accessibleSites.length > 0 && (
-              <select
-                className={styles.siteSelect}
-                aria-label="Select project site"
-                value={activeSiteId}
-                onChange={(e) => setActiveSiteId(e.target.value)}
-              >
-                {accessibleSites.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+              <div className={styles.sitePicker} ref={sitePickerRef}>
+                <button
+                  type="button"
+                  className={styles.siteTrigger}
+                  aria-haspopup="listbox"
+                  aria-expanded={siteMenuOpen}
+                  onClick={() => setSiteMenuOpen((open) => !open)}
+                >
+                  <svg
+                    className={styles.sitePinIcon}
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span className={styles.siteTriggerLabel}>{activeSite?.name || "Select site"}</span>
+                  <svg
+                    className={siteMenuOpen ? `${styles.siteChevron} ${styles.siteChevronOpen}` : styles.siteChevron}
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                {siteMenuOpen && (
+                  <ul className={styles.siteMenu} role="listbox" aria-label="Project sites">
+                    {accessibleSites.map((s) => {
+                      const isActive = s.id === activeSiteId;
+                      return (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            className={isActive ? `${styles.siteOption} ${styles.siteOptionActive}` : styles.siteOption}
+                            onClick={() => {
+                              setActiveSiteId(s.id);
+                              setSiteMenuOpen(false);
+                            }}
+                          >
+                            <span className={styles.siteOptionText}>
+                              <span className={styles.siteOptionName}>{s.name}</span>
+                              {s.location && <span className={styles.siteOptionSub}>{s.location}</span>}
+                            </span>
+                            {isActive && (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M20 6 9 17l-5-5" />
+                              </svg>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             )}
-            <span className={styles.userEmail}>{user?.email}</span>
+            <button
+              type="button"
+              className={styles.profileBtn}
+              onClick={() => setShowProfileModal(true)}
+              title="Edit name & profile picture"
+            >
+              {photoUrl ? (
+                <img src={photoUrl} alt={shownName} className={styles.avatarImg} />
+              ) : (
+                <span className={styles.avatarInitial}>{avatarInitial}</span>
+              )}
+              <span className={styles.userEmail}>{shownName}</span>
+            </button>
             <span className={styles.roleBadge}>{role}</span>
             <ThemeToggle />
             <button type="button" className={styles.signOutBtn} onClick={() => setShowPassModal(true)}>Password</button>
@@ -62,6 +158,8 @@ const PortalLayout = ({ title, children }) => {
       <main className={styles.main}>{children}</main>
       {showPassModal && 
       <ChangePasswordModal onClose={() => setShowPassModal(false)} />}
+      {showProfileModal &&
+      <ProfileModal onClose={() => setShowProfileModal(false)} />}
     </div>
   );
 };

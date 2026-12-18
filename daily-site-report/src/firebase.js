@@ -1,6 +1,7 @@
 import { initializeApp, deleteApp } from "firebase/app";
 import { initializeAuth, browserSessionPersistence, createUserWithEmailAndPassword, inMemoryPersistence,signOut } from "firebase/auth";
 import { getDatabase } from "firebase/database";
+import { getStorage } from "firebase/storage";
 
 // Read Firebase project keys safely from Vite environment variables (.env or Vercel settings)
 const firebaseConfig = {
@@ -20,6 +21,7 @@ const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app,{persistence : browserSessionPersistence});
 // Create shared Realtime Database instance for reading/writing site data, sign-offs, and reports
 export const db = getDatabase(app);
+export const storage = getStorage(app);
 export async function createAccountAsAdmin(email, password) {
   const tempApp = initializeApp(firebaseConfig, "AdminUserCreator-" + Date.now());
   const tempAuth = initializeAuth(tempApp, {persistence: inMemoryPersistence});

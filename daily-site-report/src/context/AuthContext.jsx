@@ -1,7 +1,7 @@
 import { EmailAuthProvider, reauthenticateWithCredential,updatePassword, createUserWithEmailAndPassword ,onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, db } from "../firebase";
 import { createContext, useEffect, useState } from "react";
-import { onValue, ref, set } from "firebase/database";
+import { onValue, ref, set, update } from "firebase/database";
 
 export const AuthContext = createContext(null);
 
@@ -10,6 +10,8 @@ export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading,setLoading] = useState(true);
     const [role, setRole] = useState(null);
+    const [displayName, setDisplayName] = useState("");
+    const [photoUrl, setPhotoUrl] = useState("");
     const [suspendedMsg,setSuspendedMsg] = useState("");
 
     const clearSuspendedMsg = () => {
@@ -28,6 +30,8 @@ export function AuthProvider({children}) {
 
         if (!currentUser) {
           setRole(null);
+          setDisplayName("");
+          setPhotoUrl("");
           setUser(null);
           setLoading(false);
           return;
@@ -43,15 +47,21 @@ export function AuthProvider({children}) {
                 setSuspendedMsg("Your account has been suspended. Please contact your Admin to restore access.");
                 setUser(null);
                 setRole(null);
+                setDisplayName("");
+                setPhotoUrl("");
                 await signOut(auth);
                 setLoading(false);
                 return;
               }
               setUser(currentUser);
               setRole(profile?.role || null);
+              setDisplayName(profile?.displayName || "");
+              setPhotoUrl(profile?.photoUrl || "");
             } else {
               setUser(currentUser);
               setRole(null);
+              setDisplayName("");
+              setPhotoUrl("");
             }
             setLoading(false);
           },
@@ -69,10 +79,17 @@ export function AuthProvider({children}) {
       };
     }, []);
 
-    const login = (email,password) => {
-        setSuspendedMsg("")
-        return signInWithEmailAndPassword(auth,email,password)
-    }
+    const login = async (email, password) => {
+        setSuspendedMsg("");
+        try {
+            return await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+            if (err?.code === "auth/user-disabled") {
+                setSuspendedMsg("Your account has been suspended. Please contact your Admin to restore access.");
+            }
+            throw err;
+        }
+    };
 
     const logout = () => {
         return signOut(auth)
@@ -101,9 +118,34 @@ export function AuthProvider({children}) {
         await reauthenticateWithCredential(auth.currentUser, cred);
         await updatePassword(auth.currentUser, newPass);
     }
+    async function updateUserProfile({ displayName: nextName, photoUrl: nextPhoto }) {
+        if (!auth.currentUser) return;
+        const updates = {
+            displayName: (nextName || "").trim(),
+        };
+        if (typeof nextPhoto === "string") {
+            updates.photoUrl = nextPhoto;
+        }
+        await update(ref(db, `users/${auth.currentUser.uid}`), updates);
+    }
+
     return (
         <AuthContext.Provider 
-            value={{user,loading,login,logout,role,resetPass, register, changePassword,suspendedMsg,clearSuspendedMsg }}>{children}
+            value={{
+                user,
+                loading,
+                login,
+                logout,
+                role,
+                displayName,
+                photoUrl,
+                updateUserProfile,
+                resetPass,
+                register,
+                changePassword,
+                suspendedMsg,
+                clearSuspendedMsg,
+            }}>{children}
         </AuthContext.Provider>
     )
 }

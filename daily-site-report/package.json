@@ -13,6 +13,7 @@
   "dependencies": {
     "firebase": "^13.5.0",
     "firebase-admin": "^13.10.0",
+    "leaflet": "^1.9.4",
     "nodemailer": "^10.6.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

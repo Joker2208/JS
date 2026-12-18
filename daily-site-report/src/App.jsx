@@ -1,23 +1,22 @@
-// Import useContext to read auth state from AuthContext
-import { useContext } from "react"
+// Import lazy, Suspense, and useContext for code-splitting and auth state
+import { lazy, Suspense, useContext } from "react"
 // Import React Router components for client-side navigation between role portals
 import {BrowserRouter , Route, Routes, Navigate} from "react-router-dom"
-// Import login page and auth context
-import LoginPage from "./pages/LoginPage"
+// Import auth context, route guard, and full-page loading animation
 import {AuthContext} from "./context/AuthContext"
-// Import ProtectedRoute wrapper and role-to-URL lookup map
-import ProtectedRoute from "./components/ProtectedRoute"
-import { USER_ROUTES } from "./components/ProtectedRoute"
-// Import all 5 role portal pages and the full-page loading animation
-import SupervisorPage from "./pages/SupervisorPage"
+import ProtectedRoute, { USER_ROUTES } from "./components/ProtectedRoute"
 import LoadingCones from "./components/LoadingCones"
 import RoleStatusScreen from "./components/RoleStatusScreen"
-import SafetyPage from "./pages/SafetyPage"
-import PlannerPage from "./pages/PlannerPage"
-import ClientPage from "./pages/ClientPage"
-import ManagerPage from "./pages/ManagerPage"
-import SuperAdminPage from "./pages/SuperAdminPage"
-import ResetPasswordPage from "./pages/ResetPasswordPage"
+
+// Lazy-load page bundles so mobile clients only download the portal they open
+const LoginPage = lazy(() => import("./pages/LoginPage"))
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"))
+const SupervisorPage = lazy(() => import("./pages/SupervisorPage"))
+const SafetyPage = lazy(() => import("./pages/SafetyPage"))
+const PlannerPage = lazy(() => import("./pages/PlannerPage"))
+const ManagerPage = lazy(() => import("./pages/ManagerPage"))
+const ClientPage = lazy(() => import("./pages/ClientPage"))
+const SuperAdminPage = lazy(() => import("./pages/SuperAdminPage"))
 
 // Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
 function App() {
@@ -53,6 +52,7 @@ function App() {
   }
   return ( 
   <BrowserRouter>
+    <Suspense fallback={<LoadingCones fullPage />}>
     <Routes>
       {/* Login route: if already signed in, redirect away from /login to their portal */}
       <Route path="/login" element={user ? <Navigate to={USER_ROUTES[role] || "/"} replace /> : <LoginPage />}/>
@@ -101,6 +101,7 @@ function App() {
     {/* Catch-all route for "/", invalid URLs, or typos */}
     <Route path="*" element={fallbackElement} />
     </Routes>
+    </Suspense>
   </BrowserRouter>
   )
 }

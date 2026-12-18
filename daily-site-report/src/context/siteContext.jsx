@@ -11,7 +11,7 @@ export function SiteProvider({ children }) {
   const { user, role } = useContext(AuthContext);
   const [allSites, setAllSites] = useState([]);
   const [assignedMap, setAssignedMap] = useState({});
-  const [sitesLoading, setSitesLoading] = useState(true);
+  const [loadedUid, setLoadedUid] = useState("");
   const [selectedSiteId, setSelectedSiteId] = useState(() => {
     try {
       return window.localStorage.getItem(STORAGE_KEY) || "";
@@ -22,13 +22,8 @@ export function SiteProvider({ children }) {
 
   useEffect(() => {
     if (!user || !role) {
-      setAllSites([]);
-      setAssignedMap({});
-      setSitesLoading(false);
       return;
     }
-
-    setSitesLoading(true);
 
     const unsubSites = onValue(ref(db, "sites"), (snap) => {
       if (snap.exists()) {
@@ -38,7 +33,7 @@ export function SiteProvider({ children }) {
       } else {
         setAllSites([]);
       }
-      setSitesLoading(false);
+      setLoadedUid(user.uid);
     });
 
     const unsubAssigned = onValue(ref(db, `users/${user.uid}/assignedSites`), (snap) => {
@@ -51,11 +46,14 @@ export function SiteProvider({ children }) {
     };
   }, [user, role]);
 
+  const sitesLoading = Boolean(user && role) && loadedUid !== user.uid;
+
   // Superadmin sees all sites; contractors and clients see only their assigned sites
   const accessibleSites = useMemo(() => {
+    if (!user || !role) return [];
     if (role === "superadmin") return allSites;
     return allSites.filter((site) => assignedMap[site.id] === true);
-  }, [allSites, assignedMap, role]);
+  }, [allSites, assignedMap, role, user]);
 
   const activeSite = useMemo(() => {
     if (!accessibleSites.length) return null;

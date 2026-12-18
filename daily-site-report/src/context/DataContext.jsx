@@ -3,18 +3,31 @@ import { useContext, useMemo } from "react";
 import { get, ref, onValue } from "firebase/database";
 import { db } from "../firebase";
 import { AuthContext } from "./AuthContext";
+import { SiteContext } from "./siteContext";
 
 // Create DataContext to share siteData, plannerNotes, loading, error, and refreshData
 export const DataContext = createContext(null);
 
+function toSortedList(snap) {
+  if (!snap.exists()) return [];
+  const list = Object.entries(snap.val()).map(([id, val]) => ({ id, ...val }));
+  return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
 // Loads siteData, live supervisor updates, and planner notes for internal roles (blocked for client)
 export function DataProvider({children}) {
     const [baseData, setBaseData] = useState(null);
     const [liveMessages, setLiveMessages] = useState([])
+    const {activeSiteId} = useContext(SiteContext);
     const { user, role } = useContext(AuthContext);
     const [loading,setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [plannerNotes, setPlannerNotes] = useState([]);
+    const [siteUpdates, setSiteUpdates] = useState([]);
+    const [safetyRequests, setSafetyRequests] = useState([]);
+    const [safetyMeasures, setSafetyMeasures] = useState([]);
+    const [siteMedia, setSiteMedia] = useState([]);
+    const [publishedReport, setPublishedReport] = useState(null);
+    const [siteProgress, setSiteProgress] = useState([]);
 
     const data = useMemo(() => {
        if(baseData === null) {
@@ -60,14 +73,12 @@ export function DataProvider({children}) {
        loadSiteData()
     }, [user,role]);
 
-    // Subscribe to liveUpdates and plannerNotes in real time so updates appear without any page/spinner reload
+    // Subscribe to liveUpdates in real time for legacy rule extraction until portals migrate fully
     useEffect(() => {
-        // Security guard: do not attach live listeners when logged out or on Client role
-        if (!user || !role || role === 'client' || role === 'superadmin') {
+        if (!user || !role || role === "client" || role === "superadmin") {
             return;
         }
 
-        // Listener 1: keep reports/liveUpdates synced into liveMessages without touching loading state
         const unsubLive = onValue(ref(db, "reports/liveUpdates"), (snapshot) => {
             if (snapshot.exists()) {
                 setLiveMessages(Object.values(snapshot.val()));
@@ -76,27 +87,89 @@ export function DataProvider({children}) {
             }
         });
 
-        // Listener 2: keep reports/plannerNotes synced newest-first across Supervisor, Planner, and Manager
-        const unsubNotes = onValue(ref(db, "reports/plannerNotes"), (snapshot) => {
-            if (snapshot.exists()) {
-                const list = Object.entries(snapshot.val()).map(([id, note]) => ({ id, ...note }));
-                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                setPlannerNotes(list);
-            } else {
-                setPlannerNotes([]);
-            }
-        });
-
-        // Detach both Firebase listeners on logout or unmount
         return () => {
             unsubLive();
-            unsubNotes();
         };
     }, [user, role]);
 
+    // Subscribe to per-site real-time collections (updates, media, published report, planner notes, safety)
+    useEffect(() => {
+        if (!user || !role || role === "superadmin" || !activeSiteId) {
+            return;
+        }
+
+        const isClient = role === "client";
+        const unsubscribers = [];
+
+        // 1. Live site updates (exclude sensitive internal updates for clients)
+        unsubscribers.push(
+            onValue(ref(db, `siteContent/${activeSiteId}/updates`), (snap) => {
+                const list = toSortedList(snap);
+                setSiteUpdates(isClient ? list.filter((item) => !item.sensitive) : list);
+            })
+        );
+
+        // 2. Uploaded images & files (clients see only Manager-approved items)
+        unsubscribers.push(
+            onValue(ref(db, `siteContent/${activeSiteId}/media`), (snap) => {
+                const list = toSortedList(snap);
+                setSiteMedia(isClient ? list.filter((item) => item.managerApproved === true) : list);
+            })
+        );
+
+        // 3. Published daily report for this site
+        unsubscribers.push(
+            onValue(ref(db, `siteContent/${activeSiteId}/published`), (snap) => {
+                setPublishedReport(snap.exists() ? snap.val() : null);
+            })
+        );
+
+        // 4. Internal-only collections (blocked for clients)
+        if (!isClient) {
+            unsubscribers.push(
+                onValue(ref(db, `siteContent/${activeSiteId}/plannerNotes`), (snap) => {
+                    setPlannerNotes(toSortedList(snap));
+                })
+            );
+            unsubscribers.push(
+                onValue(ref(db, `siteContent/${activeSiteId}/safetyRequests`), (snap) => {
+                    setSafetyRequests(toSortedList(snap));
+                })
+            );
+            unsubscribers.push(
+                onValue(ref(db, `siteContent/${activeSiteId}/safetyMeasures`), (snap) => {
+                    setSafetyMeasures(toSortedList(snap));
+                })
+            );
+             unsubscribers.push(
+                onValue(ref(db,`siteContent/${activeSiteId}/progress`), (snap) => setSiteProgress(toSortedList(snap)))
+             )
+        }
+
+        return () => {
+            unsubscribers.forEach((unsub) => unsub());
+        };
+    }, [user, role, activeSiteId]);
+
+    const hasSite = Boolean(user && role && role !== "superadmin" && activeSiteId);
+
     return (
-        // Provide fetched data and helpers to all internal portal pages
-        <DataContext.Provider value = {{data, loading, error, refreshData, plannerNotes}}>
+        // Provide fetched data and real-time per-site feeds to portal pages
+        <DataContext.Provider
+            value={{
+                data,
+                loading,
+                error,
+                refreshData,
+                plannerNotes: hasSite && role !== "client" ? plannerNotes : [],
+                siteUpdates: hasSite ? siteUpdates : [],
+                safetyRequests: hasSite && role !== "client" ? safetyRequests : [],
+                safetyMeasures: hasSite && role !== "client" ? safetyMeasures : [],
+                siteMedia: hasSite ? siteMedia : [],
+                publishedReport: hasSite ? publishedReport : null,
+                siteProgress: hasSite && role !== "client" ? siteProgress : []
+            }}
+        >
             {children}
         </DataContext.Provider>
     );

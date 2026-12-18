@@ -124,9 +124,27 @@ export async function sendStyledEmail({
   });
 }
 
+// Trusted origins allowed in outbound email action links (blocks Origin-header phishing)
+const ALLOWED_ORIGINS = new Set([
+  "https://daily-site-report-two.vercel.app",
+  "https://daily-site-report-joker-2326.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+
+export function resolveSafeOrigin(originHeader) {
+  if (typeof originHeader === "string") {
+    const trimmed = originHeader.trim().replace(/\/$/, "");
+    if (ALLOWED_ORIGINS.has(trimmed)) {
+      return trimmed;
+    }
+  }
+  return "https://daily-site-report-two.vercel.app";
+}
+
 // Builds consistent email content for account lifecycle events (role, suspended, reactivated, deleted)
 export function getAccountLifecycleTemplate({ type, email, role, adminContact, origin }) {
-  const baseUrl = origin || "https://daily-site-report-two.vercel.app";
+  const baseUrl = resolveSafeOrigin(origin);
   const loginUrl = `${baseUrl}/login`;
   const contact = adminContact || "your project administrator";
 

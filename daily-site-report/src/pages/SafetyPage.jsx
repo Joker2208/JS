@@ -1,30 +1,30 @@
 // Import React hooks, Firebase database helpers, UI layout/loader, contexts, and rule extractor
-import { useContext, useEffect, useState } from "react"
-import { get, ref,  set, push } from "firebase/database"
-import { db } from "../firebase"
+// import { useContext, useEffect, useState } from "react"
+// import { get, ref,  set, push } from "firebase/database"
+// import { db } from "../firebase"
 import PortalLayout from "../components/PortalLayout"
-import LoadingCones from "../components/LoadingCones"
-import { DataContext } from "../context/DataContext"
-import { extractByRules } from "../utils/ruleExtractor"
+// import LoadingCones from "../components/LoadingCones"
+import SiteUpdatesCard from "../components/SiteUpdatesCard"
+import SafetyOpsCard from "../components/SafetyOpsCard"
+import SiteMediaCard from "../components/SiteMediaCard"
+import SiteMapCard from "../components/SiteMapCard"
+// import { DataContext } from "../context/DataContext"
+// import { extractByRules } from "../utils/ruleExtractor"
 import styles from "../styles/portal.module.scss"
-import { AuthContext } from "../context/AuthContext"
+// import { AuthContext } from "../context/AuthContext"
 
-// Safety Officer portal: displays verbatim safety hazards and records mandatory sign-offs
+// Safety Officer portal: displays safety requests/approvals, live updates, media, and map
 const SafetyPage = () => {
-    // Read shared internal data, loading state, error state, and logged-in Safety Officer user
+    /* Legacy CSV Safety Observations logic commented out (kept in case needed later)
     const { data, loading, error } = useContext(DataContext);
     const { user } = useContext(AuthContext);
-    // Extract safety items from siteData using deterministic rules
     let report = null;
     if (data) {
         report = extractByRules(data)
     }
 
-    // Map of { itemId: signoffEntry } loaded from reports/safetySignoffs
     const [signoffs, setSignoffs] = useState({});
-    // Tracks which safety item is currently being saved to Firebase
     const [savingId, setSavingId] = useState(null);
-    // Load existing Safety Officer acknowledgements once when page opens
     useEffect(() => {
         async function safetySignoff() {
             try {
@@ -40,11 +40,9 @@ const SafetyPage = () => {
         safetySignoff()
     }, [])
 
-    // Saves named Safety Officer acknowledgement to reports/safetySignoffs and append-only auditLog
     async function handleAcknowledge(item) {
         setSavingId(item.id);
 
-        // Record who signed off, when, and for which safety item ID
         const entry = {
             acknowledgedBy: user.email,
             acknowledgedAt: new Date().toISOString(),
@@ -52,10 +50,8 @@ const SafetyPage = () => {
         };
 
         try {
-            // Save sign-off under reports/safetySignoffs/{itemId} (Manager checks this before issuing report)
             await set(ref(db, "reports/safetySignoffs/" + item.id), entry);
 
-            // Append immutable log entry to auditLog
             await push(ref(db, "auditLog"), {
                 action: "safety_acknowledged",
                 actor: user.email,
@@ -64,7 +60,6 @@ const SafetyPage = () => {
                 timestamp: entry.acknowledgedAt,
             });
 
-            // Update local React state immediately so the button flips to "Acknowledged by..."
             setSignoffs((current) => ({ ...current, [item.id]: entry }));
         } catch {
             // Leave item pending if write fails
@@ -72,29 +67,28 @@ const SafetyPage = () => {
             setSavingId(null);
         }
     }
+    */
 
     return (
         <PortalLayout title="Safety Officer">
-            {/* Show loading indicator while DataContext fetches siteData */}
-            {loading &&
-                <LoadingCones />}
+            <div className={styles.stack}>
+                {/* Real-time per-site updates, safety ops, media, and map */}
+                <SiteUpdatesCard />
+                <SafetyOpsCard />
+                <SiteMediaCard />
+                <SiteMapCard />
+            </div>
 
-            {/* Show error message if fetch failed */}
-            {error &&
-                <p>{error}</p>}
-
-            {/* Display verbatim safety hazards once data is ready */}
-            {!loading && !error && report &&
+            {/* Legacy CSV Safety Observations card commented out (kept in case needed later)
+            {!loading && !error && report && (
                 <section className={styles.card}>
                     <div className={styles.cardHeader}>
-                        <h3 className={styles.sectionTitle}>Safety Observations (Verbatim)</h3>
+                        <h3 className={styles.sectionTitle}>Safety Observations</h3>
                         <p className={styles.cardHint}>Preserved word-for-word internally · PII redacted before client release</p>
                     </div>
                     <ul className={styles.itemList}>
-                        {/* Loop through every safety observation and unverified injury rumour */}
                         {report.safety.map((item) => (
                             <li key={item.id} className={styles.itemRow}>
-                                {/* Top row: severity status badge + sender + source chips */}
                                 <div className={styles.rowTop}>
                                     <div className={styles.meta}>
                                         <span className={item.status === "unverified" ? styles.badgeDanger : styles.badgeWarning}>
@@ -115,10 +109,8 @@ const SafetyPage = () => {
                                     )}
                                 </div>
 
-                                {/* Verbatim quote shown unedited internally so no safety nuance is lost */}
                                 <div className={styles.verbatim}>{item.verbatim}</div>
 
-                                {/* Action button shown only until Safety Officer acknowledges this item */}
                                 {!signoffs[item.id] && (
                                     <div className={styles.formRow}>
                                         <button
@@ -134,7 +126,8 @@ const SafetyPage = () => {
                         ))}
                     </ul>
                 </section>
-            }
+            )}
+            */}
         </PortalLayout>
     )
 }
