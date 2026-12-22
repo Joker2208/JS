@@ -1,9 +1,8 @@
-import { useContext, useState } from "react";
+import { useState, useRef } from "react";
+import { useSelector } from "react-redux";
 import { push, ref, serverTimestamp, update } from "firebase/database";
 import { db } from "../firebase";
-import { AuthContext } from "../context/AuthContext";
-import { DataContext } from "../context/DataContext";
-import { SiteContext } from "../context/siteContext";
+import { selectActiveSite, selectActiveSiteId } from "../store/siteSlice";
 import styles from "../styles/portal.module.scss";
 
 // Compresses uploaded site photos to <= 1000px JPEG Data URLs so uploads work without Blaze Storage
@@ -40,23 +39,48 @@ function readFileAsDataUrl(file) {
   });
 }
 
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const BLOCKED_EXT = /\.(exe|bat|cmd|sh|msi|ps1|vbs|js|mjs|html|htm|svg)$/i;
+
+function validateFile(file) {
+  if (BLOCKED_EXT.test(file.name)) {
+    return `Blocked file type: ${file.name}`;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return `${file.name} is too large (max 5 MB).`;
+  }
+  return "";
+}
+
 const SiteMediaCard = () => {
-    const { user, role, displayName } = useContext(AuthContext);
-    const { activeSiteId, activeSite} = useContext(SiteContext);
-    const { siteMedia} = useContext(DataContext);
+    const user = useSelector((state) => state.auth.user);
+    const role = useSelector((state) => state.auth.role);
+    const displayName = useSelector((state) => state.auth.displayName);
+    const activeSiteId = useSelector(selectActiveSiteId);
+    const activeSite = useSelector(selectActiveSite);
+    const siteMedia = useSelector((state) => state.data.siteMedia);
     const [files, setFiles] = useState([]);
     const [caption, setCaption] = useState("");
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
+    const [isDragging, setIsDragging] = useState(false);
+    const fileInputRef = useRef(null);
 
-    function handleFileSelect(e) {
-        const picked = Array.from(e.target.files || []);
+    function enqueueFiles(picked) {
         if (!picked.length) return;
-        setUploadError("");
+        const valid = [];
+        const errors = [];
+        for (const f of picked) {
+            const err = validateFile(f);
+            if (err) errors.push(err);
+            else valid.push(f);
+        }
+        setUploadError(errors.join(" "));
+        if (!valid.length) return;
         setFiles((prev) => {
             const seen = new Set(prev.map((f) => `${f.name}-${f.size}`));
             const next = [...prev];
-            for (const f of picked) {
+            for (const f of valid) {
                 const key = `${f.name}-${f.size}`;
                 if (!seen.has(key)) {
                     seen.add(key);
@@ -65,7 +89,27 @@ const SiteMediaCard = () => {
             }
             return next;
         });
+    }
+
+    function handleFileSelect(e) {
+        enqueueFiles(Array.from(e.target.files || []));
         e.target.value = "";
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        setIsDragging(true);
+    }
+
+    function handleDragLeave(e) {
+        e.preventDefault();
+        setIsDragging(false);
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        setIsDragging(false);
+        enqueueFiles(Array.from(e.dataTransfer.files || []));
     }
 
     function handleRemoveQueuedFile(index) {
@@ -77,22 +121,10 @@ const SiteMediaCard = () => {
         if (files.length === 0 || !activeSiteId || role === "client") {
             return;
         }
-        const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-        const MAX_DOC_BYTES = 2 * 1024 * 1024;
-        const blockedExt = /\.(exe|bat|cmd|sh|msi|ps1|vbs|js|mjs|html|htm|svg)$/i;
-
         for (const f of files) {
-            const isImage = f.type?.startsWith("image/");
-            if (blockedExt.test(f.name)) {
-                setUploadError(`Blocked file type: ${f.name}`);
-                return;
-            }
-            if (isImage && f.size > MAX_IMAGE_BYTES) {
-                setUploadError(`${f.name} is too large (max 10 MB for images).`);
-                return;
-            }
-            if (!isImage && f.size > MAX_DOC_BYTES) {
-                setUploadError(`${f.name} is too large (max 2 MB for non-image files).`);
+            const err = validateFile(f);
+            if (err) {
+                setUploadError(err);
                 return;
             }
         }
@@ -163,25 +195,61 @@ const SiteMediaCard = () => {
 
             {role !== "client" && (
                 <>
-                    <form className={styles.formRow} onSubmit={handleUpload}>
-                        <input
-                            type="file"
-                            multiple
-                            onChange={handleFileSelect}
-                        />
-                        <input
-                            type="text"
-                            value={caption}
-                            onChange={(e) => setCaption(e.target.value)}
-                            placeholder="Caption or update note (optional)"
-                        />
-                        <button type="submit" disabled={uploading || files.length === 0}>
-                            {uploading
-                                ? "Uploading..."
-                                : files.length > 1
-                                ? `Upload ${files.length} Files`
-                                : "Upload File"}
-                        </button>
+                    <form onSubmit={handleUpload}>
+                        <div
+                            onClick={() => fileInputRef.current?.click()}
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    fileInputRef.current?.click();
+                                }
+                            }}
+                            style={{
+                                border: `2px dashed ${isDragging ? "var(--color-accent)" : "var(--color-border)"}`,
+                                borderRadius: 10,
+                                padding: "18px 14px",
+                                textAlign: "center",
+                                cursor: "pointer",
+                                marginBottom: 10,
+                                background: isDragging ? "rgba(249, 115, 22, 0.08)" : "transparent",
+                                transition: "border-color 0.15s ease, background 0.15s ease",
+                            }}
+                        >
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                onChange={handleFileSelect}
+                                style={{ display: "none" }}
+                            />
+                            <p style={{ margin: 0, fontWeight: 600 }}>
+                                {isDragging ? "Drop files here" : "Drag & drop files or photos here, or click to browse"}
+                            </p>
+                            <p className={styles.cardHint} style={{ margin: "4px 0 0" }}>
+                                Max 5 MB per file or image · Multiple files allowed
+                            </p>
+                        </div>
+
+                        <div className={styles.formRow}>
+                            <input
+                                type="text"
+                                value={caption}
+                                onChange={(e) => setCaption(e.target.value)}
+                                placeholder="Caption or update note (optional)"
+                            />
+                            <button type="submit" disabled={uploading || files.length === 0}>
+                                {uploading
+                                    ? "Uploading..."
+                                    : files.length > 1
+                                    ? `Upload ${files.length} Files`
+                                    : "Upload File"}
+                            </button>
+                        </div>
                     </form>
 
                     {files.length > 0 && (

@@ -58,5 +58,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     plugins: [react(), localApiPlugin(env)],
+    test: {
+      exclude: ["node_modules", "dist", "legacy-csv"],
+    },
   };
 });

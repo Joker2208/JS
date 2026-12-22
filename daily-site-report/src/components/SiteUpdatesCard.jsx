@@ -1,15 +1,17 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
+import { useSelector } from "react-redux";
 import { push, ref, serverTimestamp, update } from "firebase/database";
 import { db } from "../firebase";
-import { AuthContext } from "../context/AuthContext";
-import { DataContext } from "../context/DataContext";
-import { SiteContext } from "../context/siteContext";
+import { selectActiveSite, selectActiveSiteId } from "../store/siteSlice";
 import styles from "../styles/portal.module.scss";
 
 export default function SiteUpdatesCard() {
-    const { user, role, displayName } = useContext(AuthContext);
-    const { activeSiteId, activeSite} = useContext(SiteContext);
-    const { siteUpdates} = useContext(DataContext);
+    const user = useSelector((state) => state.auth.user);
+    const role = useSelector((state) => state.auth.role);
+    const displayName = useSelector((state) => state.auth.displayName);
+    const activeSiteId = useSelector(selectActiveSiteId);
+    const activeSite = useSelector(selectActiveSite);
+    const siteUpdates = useSelector((state) => state.data.siteUpdates);
 
     const [message, setMessage] = useState("");
     const [sensitive, setSensitive] = useState(false);

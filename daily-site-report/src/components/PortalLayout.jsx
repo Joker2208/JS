@@ -1,6 +1,12 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { SiteContext } from "../context/siteContext";
-import { AuthContext } from "../context/AuthContext";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../utils/authActions";
+import {
+  selectAccessibleSites,
+  selectActiveSite,
+  selectActiveSiteId,
+  setActiveSiteId,
+} from "../store/siteSlice";
 import styles from "./PortalLayout.module.scss";
 import ChangePasswordModal from "./ChangePasswordModal";
 import ProfileModal from "./ProfileModal";
@@ -14,9 +20,14 @@ const PortalLayout = ({ title, children }) => {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [siteMenuOpen, setSiteMenuOpen] = useState(false);
   const sitePickerRef = useRef(null);
-  // Read logged-in user, profile name/avatar, assigned role, and logout handler from AuthContext
-  const { user, role, displayName, photoUrl, logout } = useContext(AuthContext);
-  const {accessibleSites, activeSite, activeSiteId, setActiveSiteId} = useContext(SiteContext);
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const role = useSelector((state) => state.auth.role);
+  const displayName = useSelector((state) => state.auth.displayName);
+  const photoUrl = useSelector((state) => state.auth.photoUrl);
+  const accessibleSites = useSelector(selectAccessibleSites);
+  const activeSite = useSelector(selectActiveSite);
+  const activeSiteId = useSelector(selectActiveSiteId);
   const shownName = displayName || user?.email;
   const avatarInitial = (shownName || "U")[0].toUpperCase();
 
@@ -110,7 +121,7 @@ const PortalLayout = ({ title, children }) => {
                             aria-selected={isActive}
                             className={isActive ? `${styles.siteOption} ${styles.siteOptionActive}` : styles.siteOption}
                             onClick={() => {
-                              setActiveSiteId(s.id);
+                              dispatch(setActiveSiteId(s.id));
                               setSiteMenuOpen(false);
                             }}
                           >

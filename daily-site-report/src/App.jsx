@@ -1,12 +1,12 @@
-// Import lazy, Suspense, and useContext for code-splitting and auth state
-import { lazy, Suspense, useContext } from "react"
+// Import lazy, Suspense for code-splitting 
+import { lazy, Suspense } from "react"
 // Import React Router components for client-side navigation between role portals
 import {BrowserRouter , Route, Routes, Navigate} from "react-router-dom"
-// Import auth context, route guard, and full-page loading animation
-import {AuthContext} from "./context/AuthContext"
 import ProtectedRoute, { USER_ROUTES } from "./components/ProtectedRoute"
 import LoadingCones from "./components/LoadingCones"
 import RoleStatusScreen from "./components/RoleStatusScreen"
+import { useSelector } from "react-redux"
+import { logout } from "./utils/authActions"
 
 // Lazy-load page bundles so mobile clients only download the portal they open
 const LoginPage = lazy(() => import("./pages/LoginPage"))
@@ -21,7 +21,9 @@ const SuperAdminPage = lazy(() => import("./pages/SuperAdminPage"))
 // Top-level router: waits for auth check, protects all 5 role portals, and redirects unknown paths
 function App() {
   // Read current user, role, auth loading state, and logout action from AuthContext
-  const { user, role, loading, logout} = useContext(AuthContext);
+  const user = useSelector((state) => state.auth.user);
+  const role = useSelector((state) => state.auth.role);
+  const loading = useSelector((state) => state.auth.loading);
 
   // While Firebase is checking the session on startup, show full-page loading cones
   if(loading === true) {

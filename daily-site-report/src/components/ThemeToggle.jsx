@@ -1,17 +1,18 @@
-import { useContext } from "react";
-import { ThemeContext } from "../context/themeContext";
 import styles from "./ThemeToggle.module.scss";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleTheme } from "../store/themeSlice";
 
 // Compact light/dark theme switcher button for header bars and auth pages
 export default function ThemeToggle({ floating = false }) {
-  const { theme, toggleTheme } = useContext(ThemeContext);
+  const dispatch = useDispatch();
+  const theme = useSelector((state) => state.theme.mode);
   const isDark = theme === "dark";
 
   return (
     <button
       type="button"
       className={floating ? `${styles.btn} ${styles.floating}` : styles.btn}
-      onClick={toggleTheme}
+      onClick={() => dispatch(toggleTheme())}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >

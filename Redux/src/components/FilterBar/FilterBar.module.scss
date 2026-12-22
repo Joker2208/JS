@@ -1,0 +1,91 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.bar {
+  @include card;
+  padding: $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  align-items: center;
+}
+
+.searchInput {
+  @include input-base;
+  flex: 1 1 220px;
+}
+
+.prioritySelect {
+  @include input-base;
+  width: auto;
+  min-width: 145px;
+  cursor: pointer;
+}
+
+.bottomRow {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap: $space-3;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: $space-1;
+  background: var(--surface-alt);
+  padding: $space-1;
+  border-radius: $radius-sm;
+  border: 1px solid var(--border);
+}
+
+.tab {
+  @include button-base;
+  padding: $space-1 $space-3;
+  font-size: 0.82rem;
+  background: transparent;
+  color: var(--text-secondary);
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+  }
+}
+
+.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.utilityActions {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.clearBtn {
+  @include button-base;
+  padding: $space-1 $space-3;
+  font-size: 0.8rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+.dangerBtn {
+  color: var(--danger);
+
+  &:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+}

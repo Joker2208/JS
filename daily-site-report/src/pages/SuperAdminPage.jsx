@@ -1,20 +1,20 @@
-import { useContext, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
+import { useSelector } from "react-redux"
 import { onValue, push, ref, set, update } from "firebase/database"
-import { db, createAccountAsAdmin } from "../firebase"
+import { auth, db, createAccountAsAdmin } from "../firebase"
 import PortalLayout from "../components/PortalLayout"
 import LoadingCones from "../components/LoadingCones"
 import PasswordInput from "../components/PasswordInput"
 import ConfirmModal from "../components/ConfirmModal"
-import { AuthContext } from "../context/AuthContext"
-import { SiteContext } from "../context/siteContext"
+import { selectAllSites } from "../store/siteSlice"
 import styles from "../styles/portal.module.scss"
 
 const ROLES =["supervisor","safety","client","planner","manager","superadmin"];
 
 const SuperAdminPage = () => {
    
-    const { allSites } = useContext(SiteContext);
-    const {user} = useContext(AuthContext);
+    const allSites = useSelector(selectAllSites);
+    const user = useSelector((state) => state.auth.user);
     const [userList, setUserList] = useState([]);            
     const [draftRoles, setDraftRoles] = useState({})         
     const [loading, setLoading] =useState(true);             
@@ -108,7 +108,7 @@ const SuperAdminPage = () => {
       }
       try {
         // Token = the Superadmin's "ID card". The server checks it to be sure a real admin sent this.
-        const token = await user.getIdToken();
+        const token = await auth.currentUser.getIdToken();
         // fetch = sending a letter to the server (POST = we are sending some data along)
         const res = await fetch("/api/notify-role", {
           method: "POST",
@@ -244,7 +244,7 @@ const SuperAdminPage = () => {
             // ----- Case A: Suspend or Reactivate (an account ON/OFF switch) -----
             if (type === "suspend" || type === "reactivate") {
                 const nextSuspended = type === "suspend"; // suspend = true, reactivate = false
-                const token = await user.getIdToken();
+                const token = await auth.currentUser.getIdToken();
                 const res = await fetch("/api/suspend-user", {
                     method: "POST",
                     headers: {
@@ -285,7 +285,7 @@ const SuperAdminPage = () => {
             } else if (type === "delete") {
                 // Delete Auth and DB records first (skip inline SMTP wait), then send email in the background
                 // (First the server deletes the user; the email goes later in the background so the admin does not have to wait)
-                const token = await user.getIdToken(); // the admin's ID card
+                const token = await auth.currentUser.getIdToken(); // the admin's ID card
                 // Ask the server to remove this user from both Auth and the Database
                 // (deleting from Auth is not safe from the browser, so the server does it)
                 const res = await fetch("/api/delete-user", {

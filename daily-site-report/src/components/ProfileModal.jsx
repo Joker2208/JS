@@ -1,5 +1,6 @@
-import { useContext, useState } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { updateUserProfile } from "../utils/authActions";
 import styles from "./Modal.module.scss";
 
 // Compresses a chosen avatar image to a 160x160 JPEG Data URL for instant RTDB storage
@@ -30,7 +31,9 @@ function resizeAvatar(file) {
 
 // Modal for updating the signed-in user's display name and profile picture
 export default function ProfileModal({ onClose }) {
-  const { user, displayName, photoUrl, updateUserProfile } = useContext(AuthContext);
+  const user = useSelector((state) => state.auth.user);
+  const displayName = useSelector((state) => state.auth.displayName);
+  const photoUrl = useSelector((state) => state.auth.photoUrl);
   const [name, setName] = useState(displayName || "");
   const [previewPhoto, setPreviewPhoto] = useState(photoUrl || "");
   const [saving, setSaving] = useState(false);

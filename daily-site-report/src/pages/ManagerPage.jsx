@@ -1,8 +1,7 @@
-import { useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import { get, push, ref, set } from "firebase/database";
-import { AuthContext } from "../context/AuthContext";
-import { DataContext } from "../context/DataContext";
-import { SiteContext } from "../context/siteContext";
+import { selectActiveSite, selectActiveSiteId } from "../store/siteSlice";
 import PortalLayout from "../components/PortalLayout";
 import SiteUpdatesCard from "../components/SiteUpdatesCard";
 import SiteProgressCard from "../components/SiteProgressCard";
@@ -32,9 +31,13 @@ function keepOriginalAuditEntries(entries) {
 
 // Site Manager portal: reviews site updates/progress, approves safety requests & media, issues site report, and views audit log
 const ManagerPage = () => {
-    const { siteUpdates, siteProgress, safetyMeasures } = useContext(DataContext);
-    const { user, displayName } = useContext(AuthContext);
-    const { activeSiteId, activeSite } = useContext(SiteContext);
+    const siteUpdates = useSelector((state) => state.data.siteUpdates);
+    const siteProgress = useSelector((state) => state.data.siteProgress);
+    const safetyMeasures = useSelector((state) => state.data.safetyMeasures);
+    const user = useSelector((state) => state.auth.user);
+    const displayName = useSelector((state) => state.auth.displayName);
+    const activeSiteId = useSelector(selectActiveSiteId);
+    const activeSite = useSelector(selectActiveSite);
 
     const [auditEntries, setAuditEntries] = useState([]);
     const [managerNote, setManagerNote] = useState("");

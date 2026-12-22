@@ -1,7 +1,7 @@
-import { useContext } from "react";
 import { Navigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
 import RoleStatusScreen from "./RoleStatusScreen";
+import { useSelector } from "react-redux";
+import { logout } from "../utils/authActions";
 
 // Home route path mapped to each Firebase user role
 export const USER_ROUTES = {
@@ -15,8 +15,8 @@ export const USER_ROUTES = {
 
 // Route guard: redirects logged-out users to /login and shows styled Access Denied on wrong role (D-011)
 const ProtectedRoute = ({allowedRole, children}) => {
-    // Read signed-in user, their DB role, and logout handler
-    const {user, role, logout} = useContext(AuthContext)
+    const user = useSelector((state) => state.auth.user);
+    const role = useSelector((state) => state.auth.role);
     // Guard 1: If nobody is logged in, redirect to the login page
     if(!user) {
         return <Navigate to="/login" replace/>

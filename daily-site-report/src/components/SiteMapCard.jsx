@@ -1,12 +1,14 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { SiteContext } from "../context/siteContext";
+import { selectActiveSite, selectActiveSiteId } from "../store/siteSlice";
 import styles from "../styles/portal.module.scss";
 
 // Interactive free OpenStreetMap view for the currently selected project site
 export default function SiteMapCard() {
-  const { activeSite, activeSiteId } = useContext(SiteContext);
+  const activeSite = useSelector(selectActiveSite);
+  const activeSiteId = useSelector(selectActiveSiteId);
   const mapBoxRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const [coords, setCoords] = useState(null);

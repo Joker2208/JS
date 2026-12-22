@@ -1,13 +1,12 @@
 // Import hooks, AuthContext, PasswordInput (with eye icon), and shared modal styles
-import { useContext, useState } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useState } from "react";
+import { changePassword } from "../utils/authActions";
 import PasswordInput from "./PasswordInput";
 import modalStyles from "./Modal.module.scss";
 import portalStyles from "../styles/portal.module.scss";
 
 // Modal allowing signed-in users to change their password (Old + New + Confirm with eye toggles)
 const ChangePasswordModal = ({ onClose }) => {
-  const { changePassword } = useContext(AuthContext);
   const [oldPass, setOldPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");

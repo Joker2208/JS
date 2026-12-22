@@ -1,17 +1,22 @@
-import { useContext } from "react";
+import { useSelector } from "react-redux";
 import PortalLayout from "../components/PortalLayout";
 import LoadingCones from "../components/LoadingCones";
 import SiteUpdatesCard from "../components/SiteUpdatesCard";
 import SiteMediaCard from "../components/SiteMediaCard";
 import SiteMapCard from "../components/SiteMapCard";
-import { DataContext } from "../context/DataContext";
-import { SiteContext } from "../context/siteContext";
+import {
+  selectActiveSite,
+  selectActiveSiteId,
+  selectSitesLoading,
+} from "../store/siteSlice";
 import styles from "../styles/portal.module.scss";
 
 // Client Viewer portal: shows real-time approved site updates, media, map, and Manager-published daily report
 const ClientPage = () => {
-  const { publishedReport: published } = useContext(DataContext);
-  const { activeSite, activeSiteId, sitesLoading } = useContext(SiteContext);
+  const published = useSelector((state) => state.data.publishedReport);
+  const activeSite = useSelector(selectActiveSite);
+  const activeSiteId = useSelector(selectActiveSiteId);
+  const sitesLoading = useSelector(selectSitesLoading);
 
   return (
     <PortalLayout title="Client">

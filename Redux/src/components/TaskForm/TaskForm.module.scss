@@ -1,0 +1,45 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  @include card;
+  padding: $space-4;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-3;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: 1fr 140px auto;
+    align-items: center;
+  }
+}
+
+.input {
+  @include input-base;
+}
+
+.select {
+  @include input-base;
+  cursor: pointer;
+}
+
+.submitBtn {
+  @include button-base;
+  background: var(--accent);
+  color: #fff;
+  padding: $space-2 $space-5;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+}
+
+.hint {
+  margin-top: $space-2;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

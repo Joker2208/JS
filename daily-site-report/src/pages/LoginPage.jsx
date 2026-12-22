@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useDispatch, useSelector } from "react-redux";
+import { clearSuspendedMsg } from "../store/authSlice";
+import { login, register, resetPass } from "../utils/authActions";
 import styles from "./LoginPage.module.scss"
 import PasswordInput from "../components/PasswordInput";
 import modalStyles from "../components/Modal.module.scss"
@@ -13,7 +14,8 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
-  const { login, register, resetPass, suspendedMsg, clearSuspendedMsg } = useContext(AuthContext);
+  const dispatch = useDispatch();
+  const suspendedMsg = useSelector((state) => state.auth.suspendedMsg);
   const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] = useState("login");
   const [info, setInfo] = useState("");
@@ -140,7 +142,7 @@ const LoginPage = () => {
               <p style={{ margin: 0 }}>{suspendedMsg}</p>
             </div>
             <div className={modalStyles.actions}>
-              <button type="button" onClick={clearSuspendedMsg} className={modalStyles.dangerBtn}>
+              <button type="button" onClick={() => dispatch(clearSuspendedMsg())} className={modalStyles.dangerBtn}>
                 OK, Got It
               </button>
             </div>
