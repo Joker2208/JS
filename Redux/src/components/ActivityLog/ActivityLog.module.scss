@@ -1,0 +1,111 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.panel {
+  @include card;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 75vh;
+}
+
+.header {
+  @include flex-between;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.clearBtn {
+  @include button-base;
+  padding: $space-1 $space-2;
+  font-size: 0.75rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+}
+
+.logList {
+  list-style: none;
+  overflow-y: auto;
+  padding: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.logItem {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: $radius-sm;
+  padding: $space-2 $space-3;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pending {
+  border-left-color: var(--warning);
+}
+
+.fulfilled {
+  border-left-color: var(--success);
+}
+
+.rejected {
+  border-left-color: var(--danger);
+}
+
+.top {
+  @include flex-between;
+  gap: $space-2;
+}
+
+.type {
+  font-family: $font-mono;
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.duration {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.empty {
+  padding: $space-6 $space-4;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

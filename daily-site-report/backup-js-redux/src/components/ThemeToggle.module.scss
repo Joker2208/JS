@@ -1,0 +1,42 @@
+@use "../styles/variables" as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: $color-bg-subtle;
+  color: $color-text;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-sm;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+
+  &:hover {
+    background: $color-bg;
+    border-color: $color-text-muted;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 1px;
+  }
+}
+
+.floating {
+  position: fixed;
+  top: $space-4;
+  right: $space-4;
+  z-index: 50;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+@media print {
+  .btn {
+    display: none;
+  }
+}

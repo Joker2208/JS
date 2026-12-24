@@ -1,0 +1,386 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-5;
+  align-items: start;
+
+  @include from-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: $space-3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.statCard {
+  @include card;
+  padding: $space-3 $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 0.74rem;
+  color: $color-text-faint;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.statValue {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: $color-dark;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  @include card;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-2;
+  margin-bottom: $space-3;
+  padding-bottom: $space-2;
+  border-bottom: 1px solid $color-border;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: $color-dark;
+}
+
+.cardHint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: $color-text-faint;
+}
+
+// Hairline-divided logbook rows (replaces boxes-inside-boxes)
+.itemList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.formRow + .itemList {
+  margin-top: $space-4;
+}
+
+.itemRow {
+  padding: $space-3 0;
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &:first-child {
+    padding-top: $space-1;
+  }
+
+  &:last-child {
+    padding-bottom: $space-1;
+    border-bottom: none;
+  }
+}
+
+.rowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.itemTitle {
+  font-weight: 600;
+  color: $color-text;
+  font-size: 0.95rem;
+}
+
+.meta {
+  font-size: 0.82rem;
+  color: $color-text-muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.sourcePill {
+  font-family: $font-mono;
+  background: $color-bg-subtle;
+  color: $color-text-muted;
+  border: 1px solid $color-border;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+%badgeBase {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badgeSuccess {
+  @extend %badgeBase;
+  background: $color-success-bg;
+  color: $color-success;
+  border: 1px solid $color-success-border;
+}
+
+.badgeWarning {
+  @extend %badgeBase;
+  background: $color-warning-bg;
+  color: $color-warning;
+  border: 1px solid $color-warning-border;
+}
+
+.badgeDanger {
+  @extend %badgeBase;
+  background: $color-danger-bg;
+  color: $color-danger;
+  border: 1px solid $color-danger-border;
+}
+
+.badgeNeutral {
+  @extend %badgeBase;
+  background: $color-bg-subtle;
+  color: $color-text-muted;
+  border: 1px solid $color-border;
+}
+
+.verbatim {
+  margin-top: $space-1;
+  font-size: 0.88rem;
+  color: $color-text;
+  background: $color-bg-subtle;
+  border-left: 3px solid $color-border-strong;
+  padding: $space-2 $space-3;
+  border-radius: 0 $radius-sm $radius-sm 0;
+}
+
+// Structured hairline tables for Schedule, Labour, and Comparisons
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+
+  th {
+    text-align: left;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-text-faint;
+    padding: $space-2 $space-3 $space-2 0;
+    border-bottom: 1px solid $color-border-strong;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: $space-3 $space-3 $space-3 0;
+    border-bottom: 1px solid $color-border;
+    vertical-align: top;
+    color: $color-text;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover td {
+    background: $color-bg-subtle;
+  }
+}
+
+.monoCell {
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-text-muted;
+  white-space: nowrap;
+}
+
+.numCell {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calloutDanger,
+.calloutWarning,
+.calloutSuccess {
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: $space-3 0;
+}
+
+.calloutDanger {
+  background: $color-danger-bg;
+  border: 1px solid $color-danger-border;
+  color: $color-danger;
+}
+
+.calloutWarning {
+  background: $color-warning-bg;
+  border: 1px solid $color-warning-border;
+  color: $color-warning;
+}
+
+.calloutSuccess {
+  background: $color-success-bg;
+  border: 1px solid $color-success-border;
+  color: $color-success;
+}
+
+.emptyState {
+  margin: $space-2 0 0;
+  font-size: 0.88rem;
+  color: $color-text-faint;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  @include from-tablet {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  select,
+  input {
+    padding: 9px $space-3;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-sm;
+    font: inherit;
+    font-size: 0.9rem;
+    min-width: 0;
+    background: $color-bg-subtle;
+    color: $color-text;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+
+    &:focus {
+      outline: none;
+      background: $color-surface;
+      border-color: $color-primary;
+      box-shadow: 0 0 0 3px $color-primary-ring;
+    }
+  }
+
+  input {
+    flex: 1 1 180px;
+  }
+
+  button {
+    @include button;
+    white-space: nowrap;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.secondaryBtn {
+  background: $color-surface;
+  color: $color-text;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-sm;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $color-bg-subtle;
+    border-color: $color-text-muted;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.scoreGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-3;
+
+  @include from-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.scoreBox {
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  border: 1px solid $color-border;
+  background: $color-bg-subtle;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.subHeading {
+  margin: $space-2 0 $space-2;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media print {
+  .formRow,
+  .noPrint {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

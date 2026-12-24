@@ -1,0 +1,8 @@
+section,mandatory,content
+Summary of the day,Yes,Plain-language overview of progress and issues
+Progress by activity,Yes,"Activity, location, work completed, percentage or quantity"
+Labour by trade,Yes,"Trade, headcount, with source and any conflict flagged"
+Delays and causes,Yes,"Activity affected, cause, evidence"
+Safety observations,Yes,"Every item, with source wording and acknowledgement"
+Materials and deliveries,Yes,"Items received, shortfalls, expected dates"
+Instructions and open questions,No,"Client or consultant instructions, follow-up questions"
