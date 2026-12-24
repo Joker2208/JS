@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { onValue, ref } from "firebase/database";
 import { db } from "../firebase";
 import { AuthContext } from "./AuthContext";
-import { SiteContext } from "./siteContext";
+import { SiteContext } from "./SiteContext";
 
 const STORAGE_KEY = "dsr-active-site";
 

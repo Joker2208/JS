@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), localApiPlugin(env)],
     test: {
-      exclude: ["node_modules", "dist", "legacy-csv"],
+      exclude: ["node_modules", "dist", "legacy-csv", "backup-js-redux"],
     },
   };
 });
