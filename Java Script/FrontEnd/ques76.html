@@ -1,0 +1,74 @@
+<!-- Create a list where a button adds a new <li> using createElement and appendChild, and another removes the last item. Show the parent, first child and next sibling of the first item on the page. ☐ -->
+
+    
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Document</title>
+</head>
+<body>
+
+    <h2>My List</h2>
+
+    <ul id="myList">
+        <li>Apple</li>
+        <li>Banana</li>
+        <li>Orange</li>
+    </ul>
+
+    <button onclick="addItem()">Add Item</button>
+    <button onclick="removeItem()">Remove Last Item</button>
+
+    <h3>DOM Properties of First Item</h3>
+    <p id="parent"></p>
+    <p id="firstChild"></p>
+    <p id="nextSibling"></p>
+
+    <script>
+        const list = document.getElementById("myList");
+
+        function addItem() {
+            let li = document.createElement("li");
+            li.textContent = "New Item";
+            list.appendChild(li);
+            showProperties();
+        }
+
+        function removeItem() {
+            if (list.lastElementChild) {
+                list.removeChild(list.lastElementChild);
+            }
+            showProperties();
+        }
+
+
+        function showProperties() {
+            let first = list.firstElementChild;
+
+            if (first) {
+                document.getElementById("parent").textContent =
+                    "Parent: " + first.parentElement.tagName;
+
+                document.getElementById("firstChild").textContent =
+                    "First Child: " + first.firstChild.textContent.trim();
+
+                document.getElementById("nextSibling").textContent =
+                    "Next Sibling: " +
+                    (first.nextElementSibling
+                        ? first.nextElementSibling.textContent
+                        : "None");
+            } else {
+                document.getElementById("parent").textContent =
+                    "Parent: None";
+                document.getElementById("firstChild").textContent =
+                    "First Child: None";
+                document.getElementById("nextSibling").textContent =
+                    "Next Sibling: None";
+            }
+        }
+
+        showProperties();
+    </script>
+
+</body>
+</html>
